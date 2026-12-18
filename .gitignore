@@ -125,3 +125,6 @@ dmypy.json
 .pyre/
 
 _local/
+
+# Historical Wumpus sources
+!Maths/lib/

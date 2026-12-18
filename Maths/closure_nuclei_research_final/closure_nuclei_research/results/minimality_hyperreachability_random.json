@@ -1,0 +1,10 @@
+{
+  "seed": 20261207,
+  "variables": "4..8",
+  "systems": 1250,
+  "nonempty_subsets_checked": 122750,
+  "minimal_stopping_sets_certified": 3317,
+  "comparison": "certificate criterion vs exhaustive proper-subset test",
+  "passed": true,
+  "seconds": 0.8069477240005654
+}
