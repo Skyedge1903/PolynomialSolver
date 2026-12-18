@@ -1,6 +1,6 @@
 // node test_laboratoire.cjs — aucune dépendance. Le DOM simulé teste les actions, pas le rendu.
 const assert=require('node:assert/strict');
-const html=require('node:fs').readFileSync(__dirname+'/laboratoire_inference.html','utf8');
+const html=require('node:fs').readFileSync(__dirname+'/../laboratoire_inference_v6.html','utf8');
 const src=html.split('<script>')[1].split('</script>')[0];
 const entries=new Map();
 function element(){return {dataset:{},style:{setProperty(){}},classList:{add(){},remove(){},toggle(){}},

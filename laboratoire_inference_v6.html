@@ -27,7 +27,7 @@ button,input,select{font:inherit}button{cursor:pointer}.app{width:min(1500px,100
 .board-footer{display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid var(--line);padding-top:12px;flex-wrap:wrap}.legend{display:flex;gap:14px;flex-wrap:wrap;color:#94a6c0;font-size:10px}.legend span{display:inline-flex;gap:5px;align-items:center}.legend i{width:8px;height:8px;border-radius:3px;background:#334967;display:inline-block}.legend .lg-open{background:#dbe5f1}.legend .lg-flag{background:#d98295}.board-note{color:#7387a4;font-size:10px}
 .insight-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(230px,.7fr);gap:14px;margin-top:14px}.insight{padding:15px 16px;min-height:114px}.insight h3{margin:0 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:#b8c8df}.insight p{font-size:11px;line-height:1.6;color:#9fb0c8;margin:0}.reason-tag{display:inline-flex;align-items:center;gap:6px;font-size:9px;letter-spacing:.08em;text-transform:uppercase;font-weight:900;border-radius:6px;padding:4px 7px;margin-bottom:8px;background:rgba(112,214,195,.1);color:var(--accent)}.reason-tag.guess{background:rgba(242,200,121,.11);color:var(--warning)}.reason-tag.error{background:rgba(255,107,125,.12);color:#ff9eab}.log{display:grid;gap:6px;max-height:142px;overflow:auto}.log-item{display:flex;gap:8px;color:#92a4bd;font-size:10px;line-height:1.4}.log-item strong{color:#d8e4f3;font-weight:800}.log-time{color:#687e9d;min-width:90px;font-variant-numeric:tabular-nums}.footer-note{font-size:9px;color:#667b99;margin-top:15px;line-height:1.55}
 /* Sudoku board */
-.board.sudoku-board{gap:0;grid-template-columns:repeat(var(--cols),var(--cell));padding:6px}.sudoku-cell{width:var(--sCell);height:var(--sCell);border:1px solid #536984;border-radius:0;background:#101b30;color:#eef5ff;padding:0;position:relative;display:grid;place-items:center;font-weight:800}.sudoku-cell.selected{background:#24465b;outline:2px solid var(--accent);outline-offset:-2px;z-index:1}.sudoku-cell.given .sud-digit{color:#d6e5fa}.sudoku-cell.user-value .sud-digit{color:#70d6c3}.sud-digit{font-size:clamp(17px,2.1vw,25px);line-height:1}.pencils{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);width:100%;height:100%;padding:2px;color:#8296b2;font-size:clamp(7px,.8vw,10px);font-weight:600;line-height:1}.pencils span{display:grid;place-items:center}.pencils span.off{opacity:0}.sudoku-tools{display:flex;justify-content:center;align-items:center;gap:7px;flex-wrap:wrap;padding:6px 0 2px}.digit-btn{width:36px;height:34px;border-radius:8px;border:1px solid #344a68;background:#101b30;color:#dce8f8;font-weight:850}.digit-btn:hover{background:#25415c;border-color:#70d6c3}.digit-btn.clear{width:auto;padding:0 12px;color:#ffb3bd}.hidden{display:none!important}
+.board.sudoku-board{gap:0;grid-template-columns:repeat(var(--cols),var(--cell));padding:6px}.sudoku-cell{width:var(--sCell);height:var(--sCell);border:1px solid #514364;border-radius:0;background:#101b30;color:#eef5ff;padding:0;position:relative;display:grid;place-items:center;font-weight:800}.sudoku-cell.selected{background:#24465b;outline:2px solid var(--accent);outline-offset:-2px;z-index:1}.sudoku-cell.given .sud-digit{color:#d6e5fa}.sudoku-cell.user-value .sud-digit{color:#70d6c3}.sud-digit{font-size:clamp(17px,2.1vw,25px);line-height:1}.pencils{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);width:100%;height:100%;padding:2px;color:#8296b2;font-size:clamp(7px,.8vw,10px);font-weight:600;line-height:1}.pencils span{display:grid;place-items:center}.pencils span.off{opacity:0}.sudoku-tools{display:flex;justify-content:center;align-items:center;gap:7px;flex-wrap:wrap;padding:6px 0 2px}.digit-btn{width:36px;height:34px;border-radius:8px;border:1px solid #344a68;background:#101b30;color:#dce8f8;font-weight:850}.digit-btn:hover{background:#25415c;border-color:#70d6c3}.digit-btn.clear{width:auto;padding:0 12px;color:#ffb3bd}.hidden{display:none!important}
 @media(max-width:940px){.layout{grid-template-columns:1fr}.sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.sidebar .method-panel{grid-column:span 2}.insight-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:620px){.app{padding:16px 9px 28px}.topbar{align-items:flex-start}.sidebar{grid-template-columns:1fr}.sidebar .method-panel{grid-column:auto}.game-panel{padding:11px}.insight-grid{grid-template-columns:1fr}.metric{min-width:70px;padding:7px 9px}.metric .value{font-size:15px}.subtitle{max-width:230px}.tab{padding:8px 11px}.sudoku-cell{width:clamp(31px,9vw,40px);height:clamp(31px,9vw,40px)}}
 
@@ -77,6 +77,7 @@ button,input,select{font:inherit}button{cursor:pointer}.app{width:min(1500px,100
   .sidebar * { min-width:0; overflow-wrap:anywhere }
 }
 </style>
+<link rel="stylesheet" href="./polynomial-live.css" />
 </head>
 <body>
 <div class="app">
@@ -88,9 +89,41 @@ button,input,select{font:inherit}button{cursor:pointer}.app{width:min(1500px,100
     <button class="tab active" data-game="mines">✣ Démineur</button>
     <button class="tab" data-game="wumpus">◈ Wumpus</button>
     <button class="tab" data-game="sudoku">▦ Sudoku</button>
-    <button class="tab" data-game="queen">♛ Reines · coloration du graphe</button>
+    <button class="tab" data-game="queen">♛ Queen Graph</button>
+    <button class="tab" data-game="graph">◬ Coloration de graphe</button>
   </nav>
-  <main class="layout">
+  <section id="graphLab" class="layout hidden" aria-label="Coloration de graphe">
+    <aside class="panel pad graph-controls">
+      <h2 class="panel-title"><span class="dot"></span>Graphe</h2>
+      <label id="dropGraph" for="graphFile">↓ Déposer un fichier DIMACS
+        <small>.col · .dimacs · .txt</small>
+        <input id="graphFile" type="file" accept=".col,.dimacs,.txt,.edge,.gr">
+      </label>
+      <p class="hint">Format p edge ou p col · 2 000 sommets et 100 000 arêtes maximum.</p>
+      <div class="divider"></div>
+      <label class="field">Sommets<input id="graphSize" type="number" min="2" max="447" required value="32"></label>
+      <label for="density">Densité cible <output id="densityOut">16 %</output></label>
+      <input id="density" type="range" min="0" max="100" value="16">
+      <button class="btn full" id="generateGraph">Générer</button>
+      <div class="divider"></div>
+      <label class="field">Couleurs<input id="graphBudget" min="1" type="number" step="1"></label>
+      <span class="hint" id="graphBound"></span>
+      <label class="toggle-line"><input id="graphChoices" type="checkbox" checked> Autoriser un choix libre au point fixe</label>
+      <label class="toggle-line"><input id="growPalette" type="checkbox" checked> Réessayer avec une couleur de plus en cas de blocage</label>
+      <button class="btn primary full" id="runGraph">▶ Colorer</button>
+      <div class="ai-actions"><button class="btn" id="graphStep">Un sommet</button><button class="btn" id="clearGraph">Effacer</button></div>
+      <button class="btn full" id="exportGraph">Exporter .col</button>
+    </aside>
+    <div class="panel pad graph-view">
+      <div class="graph-row"><strong id="graphName"></strong><span id="graphStats"></span></div>
+      <canvas id="graphCanvas" width="1200" height="760" aria-label="Graphe et couleurs des sommets"></canvas>
+      <div class="graph-row"><div id="graphPalette"></div><strong id="graphProgress"></strong></div>
+      <p id="graphMessage" role="status"></p>
+      <p class="hint" id="graphSummary"></p>
+      <p class="hint">Une couleur par sommet. Deux voisins doivent avoir des couleurs différentes. Le noyau propage les exclusions et vérifie chaque affectation. Le minimum de couleurs n’est pas garanti.</p>
+    </div>
+  </section>
+  <main id="games" class="layout">
     <aside class="sidebar">
       <section class="panel pad">
         <h2 class="panel-title"><span class="dot"></span> Paramètres du jeu</h2>
@@ -111,10 +144,10 @@ button,input,select{font:inherit}button{cursor:pointer}.app{width:min(1500px,100
         <div id="queenConfig" class="hidden">
           <div class="field-grid">
             <div class="field"><label for="queenSize">Dimension N</label><input id="queenSize" type="number" min="1" max="40" step="1" value="7" /></div>
-            <div class="field"><label for="queenColorCount">Couleurs disponibles</label><input id="queenColorCount" type="number" min="7" max="25" step="1" value="7" /></div>
+            <div class="field"><label for="queenColorCount">Couleurs</label><input id="queenColorCount" type="number" min="7" max="25" step="1" value="7" /></div>
           </div>
-          <button class="btn ghost full" id="queenSafeColors" type="button" style="margin-top:9px">Utiliser la borne suffisante Δ + 1</button>
-          <p class="hint">Toutes les dimensions entières de 1 à 40 sont disponibles. Le nombre de couleurs est réglable de N à 4N−3. Avec N couleurs, on étudie la coloration minimale ; la borne 4N−3 garantit qu'une coloration existe pour toute dimension. L'échiquier démarre toujours vide.</p>
+          <button class="btn ghost full" id="queenSafeColors" type="button" style="margin-top:9px">N + 2 · 9 couleurs</button>
+          <p class="hint">Dimension de 1 à 40. Essayez N couleurs pour viser le minimum, ou N + 2 pour donner plus de latitude au moteur. L’échiquier démarre vide.</p>
         </div>
         <button class="btn primary full" id="newGameBtn" style="margin-top:13px">Créer la grille</button>
         <p class="hint" id="gameHint">Premier clic toujours sans mine. Clic gauche : révéler · clic droit : poser ou retirer un drapeau.</p>
@@ -161,6 +194,7 @@ button,input,select{font:inherit}button{cursor:pointer}.app{width:min(1500px,100
     </section>
   </main>
 </div>
+<script src="./graph-coloring.js"></script>
 <script>
 (() => {
 'use strict';
@@ -660,10 +694,11 @@ function queenLines(n){
 }
 function queenAttacks(a,b,n){if(a===b)return false;const ar=Math.floor(a/n),ac=a%n,br=Math.floor(b/n),bc=b%n;return ar===br||ac===bc||Math.abs(ar-br)===Math.abs(ac-bc);}
 function queenPeers(cell,n){const out=[];for(let i=0;i<n*n;i++)if(queenAttacks(cell,i,n))out.push(i);return out;}
-function queenColorUpperBound(n){return Math.max(1,4*n-3);}
+function queenColorUpperBound(n){return Math.max(n+2,4*n-3);}
 function newQueenGame(){
   resetCommon();const n=clampInt(ui.queenSize.value,1,40,7),maxColors=queenColorUpperBound(n);
   ui.queenSize.value=String(n);ui.queenColorCount.min=String(n);ui.queenColorCount.max=String(maxColors);
+  ui.queenSafeColors.textContent = `N + 2 · ${n+2} couleurs`;
   const colorCount=clampInt(ui.queenColorCount.value,n,maxColors,n);ui.queenColorCount.value=String(colorCount);
   const colors=Array(n*n).fill(-1),givens=Array(n*n).fill(false);
   game={type:'queen',n,rows:n,cols:n,colorCount,colors,givens,moves:0,status:'playing',analysis:null,problem:null,analysisKey:null};
@@ -744,7 +779,7 @@ function gameConfigUI(){
   if(isM){ui.title.textContent='Démineur';ui.subtitle.textContent='Jouez à la main ou observez le moteur apprendre à déduire.';ui.hint.textContent='Premier clic et ses voisines protégés. Clic gauche : révéler · clic droit : drapeau.';ui.autoHint.textContent='Le même noyau généraliste propage les cardinalités locales et globales, puis réinjecte les différences de contraintes incluses. Le premier clic automatique est toujours autorisé : sa sécurité est garantie par la règle de génération. Les drapeaux restent visuels.';ui.footerNote.textContent='Démineur : variables binaires mine/non-mine, cardinalités locales et total global. Le noyau commun dérive les différences B\\A lorsque A⊂B, avec un plafond explicite de contraintes dérivées. Les drapeaux manuels sont ignorés par le raisonnement ; aucun dénombrement de configurations.';}
   if(isW){ui.title.textContent='Wumpus';ui.subtitle.textContent='Explorez un monde à partir des perceptions de brise et d’odeur.';ui.hint.textContent='Sondez les cases. B = brise (puits voisin), S = odeur (Wumpus voisin). Clic droit : marquer un puits supposé.';ui.autoHint.textContent='Les contraintes prouvent les cases sûres ou la position du Wumpus. Sinon, les priorités du script d’origine guident l’exploration. Les drapeaux manuels ne sont pas des preuves.';ui.footerNote.textContent='Wumpus : le noyau commun traite les contraintes sur puits et Wumpus. Les priorités d’exploration reprennent les priors 1/4 et 1/16 et les mises à jour 1/degré de Dev_wumpus.py.';}
   if(isSudoku){ui.title.textContent=`Sudoku ${game?.n||ui.sudokuSize.value} × ${game?.n||ui.sudokuSize.value}`;ui.subtitle.textContent='Taille paramétrable, mêmes contraintes et même noyau.';ui.hint.textContent='Sélectionnez une case vide puis un symbole. Les indices initiaux sont verrouillés. Clavier : chiffres et lettres A–H ; Suppr pour effacer.';ui.autoHint.textContent='Les déductions forcées passent d’abord. En mode strict, le solveur s’arrête au point fixe ; en mode heuristique, il choisit une case de domaine minimal et teste au plus ses n candidats, sans retour arrière.';ui.footerNote.textContent='Sudoku : variables binaires (case,symbole), une contrainte exactement-un par case et unités all-different pour lignes, colonnes et blocs. Génération directe aléatoire en O(n²), avec analyse différée et mise en cache. L’unicité de la solution n’est pas garantie.';}
-  if(isQueen){ui.title.textContent=`Coloration du graphe de la reine ${game?.n||ui.queenSize.value} × ${game?.n||ui.queenSize.value}`;ui.subtitle.textContent='Dimension libre et nombre de couleurs réglable ; un seul noyau de contraintes.';ui.hint.textContent='Sélectionnez une case puis une couleur. Deux cases partageant une ligne, une colonne ou une diagonale doivent avoir des couleurs différentes.';ui.autoHint.textContent='Les déductions forcées passent d’abord. Après le point fixe, le mode heuristique choisit une case MRV et teste les couleurs candidates en appelant exactement le même PolynomialInferenceCore. Aucune formule de coloration ni solution témoin n’est utilisée.';ui.footerNote.textContent='Audit anti-triche : le problème Reines est construit uniquement depuis les couleurs déjà visibles/posées. Chaque essai heuristique est validé par une nouvelle exécution du noyau commun. Pour N×N, le degré maximal du graphe est au plus 4N−4 ; 4N−3 couleurs suffisent par une coloration gloutonne générale, sans pré-calcul de solution.';}
+  if(isQueen){ui.title.textContent=`Queen Graph · ${game?.n||ui.queenSize.value} × ${game?.n||ui.queenSize.value}`;ui.subtitle.textContent='Dimension libre et nombre de couleurs réglable ; un seul noyau de contraintes.';ui.hint.textContent='Sélectionnez une case puis une couleur. Deux cases partageant une ligne, une colonne ou une diagonale doivent avoir des couleurs différentes.';ui.autoHint.textContent='Les déductions forcées passent d’abord. Après le point fixe, le mode heuristique choisit une case MRV et teste les couleurs candidates en appelant exactement le même PolynomialInferenceCore. Aucune formule de coloration ni solution témoin n’est utilisée.';ui.footerNote.textContent='Audit anti-triche : le problème Reines est construit uniquement depuis les couleurs déjà visibles/posées. Chaque essai heuristique est validé par une nouvelle exécution du noyau commun. Le raccourci N + 2 règle le budget de couleurs. Un blocage heuristique ne démontre pas une impossibilité.';}
 }
 function createBoardNodes(){
   const isGridPuzzle=activeGame==='sudoku'||activeGame==='queen';
@@ -775,12 +810,12 @@ function renderSudoku(){
   let p=game.problem,a=game.analysis;
   if(selectedCell>=0&&(!a||game.analysisKey!==game.values.join(','))){({p,a}=analyzeSudoku());}
   let empty=0;const n=game.n,symbols=sudokuSymbols(n);
-  for(let cell=0;cell<n*n;cell++){const v=game.values[cell],b=boardButtons[cell],r=Math.floor(cell/n),c=cell%n;b.className='sudoku-cell';b.disabled=game.status!=='playing';b.style.borderLeft=(c===0||c%game.boxCols===0)?'2px solid #9ab0ca':'1px solid #536984';b.style.borderTop=(r===0||r%game.boxRows===0)?'2px solid #9ab0ca':'1px solid #536984';b.style.borderRight=(c===n-1||(c+1)%game.boxCols===0)?'2px solid #9ab0ca':'1px solid #536984';b.style.borderBottom=(r===n-1||(r+1)%game.boxRows===0)?'2px solid #9ab0ca':'1px solid #536984';
+  for(let cell=0;cell<n*n;cell++){const v=game.values[cell],b=boardButtons[cell],r=Math.floor(cell/n),c=cell%n;b.className='sudoku-cell';b.disabled=game.status!=='playing';b.style.borderLeft=(c===0||c%game.boxCols===0)?'2px solid #b3a0da':'1px solid #514364';b.style.borderTop=(r===0||r%game.boxRows===0)?'2px solid #b3a0da':'1px solid #514364';b.style.borderRight=(c===n-1||(c+1)%game.boxCols===0)?'2px solid #b3a0da':'1px solid #514364';b.style.borderBottom=(r===n-1||(r+1)%game.boxRows===0)?'2px solid #b3a0da':'1px solid #514364';
     if(game.givens[cell])b.classList.add('given');else if(v)b.classList.add('user-value');if(cell===selectedCell)b.classList.add('selected');
-    if(v)b.innerHTML=`<span class="sud-digit">${symbols[v-1]}</span>`;else{empty++;const candidates=a&&p&&!a.contradiction?sudokuCandidates(a,p,cell):[];b.innerHTML=`<span class="sud-candidate-count">${a?(candidates.length?candidates.length:'!'):'·'}</span>`;b.title=a?`Candidats : ${candidates.map(d=>symbols[d-1]).join(' ')}`:'Sélectionnez une case pour calculer les candidats';}
+    b.removeAttribute('title');if(v)b.innerHTML=`<span class="sud-digit">${symbols[v-1]}</span>`;else{empty++;const candidates=a&&p&&!a.contradiction?sudokuCandidates(a,p,cell):[];b.innerHTML=`<span class="sud-candidate-count">${a?(candidates.length?candidates.length:'!'):'·'}</span>`;b.title=a?`Candidats : ${candidates.map(d=>symbols[d-1]).join(' ')}`:'Sélectionnez une case pour calculer les candidats';}
   }
   ui.metric1.textContent=String(empty).padStart(2,'0');ui.metric1Name.textContent='Cases vides';ui.moves.textContent=game.moves;ui.dimensions.textContent=`${n} × ${n} · blocs ${game.boxRows} × ${game.boxCols} · ${game.givens.filter(Boolean).length} indices · ${({veryEasy:'très facile',easy:'facile',normal:'normal',hard:'difficile',veryHard:'très difficile',legendary:'légendaire'})[game.difficulty]}`;
-  ui.legend.innerHTML='<span><i class="lg-open"></i> Indice initial</span><span style="color:var(--accent)">Valeur saisie</span><span>Petit nombre : candidats restants</span>';ui.queenTools.classList.add('hidden');ui.queenHelp.classList.add('hidden');
+  ui.legend.innerHTML='<span><i class="lg-open"></i> Indice initial</span><span style="color:#76efce">Valeur saisie</span><span>Petit nombre : candidats restants</span>';ui.queenTools.classList.add('hidden');ui.queenHelp.classList.add('hidden');
   ui.sudokuTools.classList.remove('hidden');ui.sudokuTools.innerHTML='';for(let d=1;d<=n;d++){const b=document.createElement('button');b.className='digit-btn';b.textContent=symbols[d-1];b.dataset.value=d;b.disabled=selectedCell<0||game.givens[selectedCell]||game.status!=='playing';ui.sudokuTools.appendChild(b);}const clear=document.createElement('button');clear.className='digit-btn clear';clear.textContent='Effacer';clear.dataset.value='0';clear.disabled=selectedCell<0||game.givens[selectedCell]||game.status!=='playing';ui.sudokuTools.appendChild(clear);
 }
 function renderQueen(){
@@ -810,12 +845,28 @@ function renderQueen(){
 }
 function domainLabel(domain){return domain.length?domain.map(queenColorLabel).join(' · '):'aucun';}
 function renderAll(){if(!game)return;gameConfigUI();if(activeGame==='mines')renderMines();else if(activeGame==='wumpus')renderWumpus();else if(activeGame==='sudoku')renderSudoku();else renderQueen();if(game.status==='playing'&&activeGame==='sudoku')setStatus('À résoudre');}
-function createGame(){if(activeGame==='mines')newMinesGame();else if(activeGame==='wumpus')newWumpusGame();else if(activeGame==='sudoku')newSudokuGame();else newQueenGame();}
+const graphs = initGraphLab(PolynomialInferenceCore);
+function createGame(){if(activeGame==='graph')return graphs.reset();if(activeGame==='mines')newMinesGame();else if(activeGame==='wumpus')newWumpusGame();else if(activeGame==='sudoku')newSudokuGame();else newQueenGame();}
 function doOneStep(){if(!game||game.status!=='playing')return {stop:true,why:'Partie terminée.'};if(activeGame==='mines')return minesStep();if(activeGame==='wumpus')return wumpusStep();if(activeGame==='sudoku')return sudokuStep();return queenStep();}
 function autoTick(){if(!autoRunning)return;const t0=performance.now(),result=doOneStep(),spent=performance.now()-t0;if(result.stop){stopAuto(result.why||'Automatique terminé.');return;}const interval=1000/Number(ui.speed.value);autoTimeout=setTimeout(autoTick,Math.max(0,interval-spent));}
 function beginAuto(){if(autoRunning||!game||game.status!=='playing')return;autoRunning=true;ui.stop.disabled=false;ui.one.disabled=true;ui.finish.disabled=true;log('Mode automatique continu activé.');autoTick();}
 function oneMove(){if(autoRunning||!game||game.status!=='playing')return;doOneStep();}
-function setGame(name){if(name===activeGame)return;stopAuto('');activeGame=name;document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.game===name));renderKey='';if(name==='mines'){ui.rows.value=12;ui.cols.value=12;ui.hazard.value=22;}else if(name==='wumpus'){ui.rows.value=8;ui.cols.value=8;ui.hazard.value=6;}createGame();}
+function setGame(name){if(name===activeGame)return;stopAuto('');activeGame=name;document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.game===name));renderKey='';
+  const graph=name==='graph';
+  $('games').classList.toggle('hidden',graph);
+  $('graphLab').classList.toggle('hidden',!graph);
+  document.querySelector('.brand-mark').textContent={queen:'♛',graph:'◬',sudoku:'▦',wumpus:'◈',mines:'✣'}[name];
+  ui.reset.textContent=graph?'↻ Recommencer':'↻ Nouvelle partie';
+  if(graph){
+    resetCommon();
+    game=null;
+    ui.title.textContent='Coloration de graphe';
+    ui.subtitle.textContent='Spectral Color · noyau polynomial commun';
+    graphs.show();
+    return;
+  }
+  graphs.pause();
+  if(name==='mines'){ui.rows.value=12;ui.cols.value=12;ui.hazard.value=22;}else if(name==='wumpus'){ui.rows.value=8;ui.cols.value=8;ui.hazard.value=6;}createGame();}
 
 // ---------- Interactions ----------
 document.addEventListener('click',ev=>{
@@ -832,7 +883,7 @@ ui.speed.addEventListener('input',()=>ui.speedLabel.textContent=Number(ui.speed.
 ui.sudokuSize.addEventListener('change',()=>{if(activeGame==='sudoku')newSudokuGame();});ui.sudokuDifficulty.addEventListener('change',()=>{if(activeGame==='sudoku')newSudokuGame();});
 ui.queenSize.addEventListener('change',()=>{if(activeGame==='queen'){const n=clampInt(ui.queenSize.value,1,40,7);ui.queenSize.value=String(n);ui.queenColorCount.min=String(n);ui.queenColorCount.max=String(queenColorUpperBound(n));if(Number(ui.queenColorCount.value)<n||Number(ui.queenColorCount.value)>queenColorUpperBound(n))ui.queenColorCount.value=String(n);newQueenGame();}});
 ui.queenColorCount.addEventListener('change',()=>{if(activeGame==='queen')newQueenGame();});
-ui.queenSafeColors.addEventListener('click',()=>{if(activeGame==='queen'){ui.queenColorCount.value=String(queenColorUpperBound(Number(ui.queenSize.value)));newQueenGame();}});
+ui.queenSafeColors.addEventListener('click',()=>{if(activeGame==='queen'){ui.queenColorCount.value=String(clampInt(ui.queenSize.value,1,40,7)+2);newQueenGame();}});
 document.addEventListener('keydown',ev=>{
   if(activeGame==='sudoku'&&selectedCell>=0&&!ev.ctrlKey&&!ev.altKey&&!ev.metaKey){const ch=ev.key.toUpperCase();if(SYMBOLS.slice(0,game.n).includes(ch)){setSudokuValue(selectedCell,SYMBOLS.indexOf(ch)+1,false);renderAll();}else if(ev.key==='Backspace'||ev.key==='Delete'||ev.key==='0'){setSudokuValue(selectedCell,0,false);renderAll();}}
   if(activeGame==='queen'&&selectedCell>=0&&!ev.ctrlKey&&!ev.altKey&&!ev.metaKey){if(/^[1-9]$/.test(ev.key)){const idx=Number(ev.key)-1;if(idx<game.colorCount){setQueenColor(selectedCell,idx,false);renderAll();}}else if(ev.key==='Backspace'||ev.key==='Delete'){setQueenColor(selectedCell,-1,false);renderAll();}}

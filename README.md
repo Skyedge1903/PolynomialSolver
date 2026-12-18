@@ -4,7 +4,7 @@
 
 Ouvrir le fichier HTML dans un navigateur. Les quatre jeux partagent le même noyau de déduction et fonctionnent sans serveur.
 
-Démineur · Wumpus · Sudoku · Reines et coloration du graphe
+Démineur · Wumpus · Sudoku · Queen Graph · Coloration de graphe
 
 ## Maths et recherche
 
@@ -17,6 +17,14 @@ Le dossier Maths conserve les fichiers d’origine. La V6 à la racine reste le 
 ## Spectral Color
 
 Coloration de graphes, heuristiques et recherches sur les reines. Le dépôt et ses recherches sont regroupés dans [spectral-color](spectral-color/README.md).
+
+## Coloration de graphe
+
+Importer un fichier DIMACS (.col, p edge ou p col), ou générer un graphe par taille et densité. Le noyau commun propage les domaines, les contraintes de cliques et les égalités entre sommets. Désactiver les choix libres pour observer le point fixe. Une coloration vérifiée ne garantit pas la minimalité.
+
+Lancer `node test_graph.cjs` depuis la racine pour vérifier les déductions sur les graphes de 1 à 5 sommets.
+
+[Jusqu’où peut-on déduire sans deviner ?](https://doc.518.fr/s/aNRKB_Wju)
 
 ## Noyau de déduction
 
@@ -35,4 +43,4 @@ console.log(problem.solve([-1,-1,-1]).state) // [-1,-1,0]
 
 La valeur −1 marque une inconnue. Le moteur peut laisser des variables indéterminées.
 
-Le [mode Live dans 518.fr](http://127.0.0.1:5180/live/polynomial-solver) donne accès au laboratoire intégré.
+Le [mode Live dans 518.fr](https://518.fr/live/polynomial-solver) donne accès au laboratoire intégré.
