@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-07",
+  "network_access": "not used; explicit user request to avoid online research",
+  "unit_tests": 15,
+  "exhaustive_normalized_systems_n3": 8000,
+  "exhaustive_nonempty_subsets_n3_for_minimality_certificate": 56000,
+  "random_systems_n4_to_n8": 1250,
+  "random_nonempty_subsets_n4_to_n8": 122750,
+  "minimality_characterization": "S is minimal stopping iff for every x in S, the closure under rules projected to S from {x} equals S",
+  "known_corrections": [
+    "stopping sets are union-closed, not upward-closed",
+    "single-element deletion tests do not characterize inclusion-minimal stopping sets",
+    "tautological rules with head in premise are removed before SCC analysis",
+    "two-witness pair-cooccurrence shortcut is false"
+  ],
+  "files": [
+    "src/horn_nuclei.py",
+    "tests/test_horn_nuclei.py",
+    "tests/test_horn_reliability.py",
+    "experiments/verify_minimality_hyperreachability.py",
+    "experiments/verify_minimality_random.py",
+    "NOTE_HYPERREACHABILITE.md",
+    "NOTE_RECHERCHE_FR.md"
+  ]
+}

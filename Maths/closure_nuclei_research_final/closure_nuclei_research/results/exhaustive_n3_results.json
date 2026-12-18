@@ -1,0 +1,6 @@
+{
+  "all_antichain_rule_families_n3": 8000,
+  "antichains_per_head": 20,
+  "seconds": 0.6598238200000424,
+  "passed": true
+}

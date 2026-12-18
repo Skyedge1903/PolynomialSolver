@@ -1,0 +1,8 @@
+{
+  "variables": 3,
+  "minimal_premise_families_per_head": 20,
+  "normalized_rule_systems_exhaustively_checked": 8000,
+  "checks": "minimal stopping sets and product factorization of all minimal generators",
+  "passed": true,
+  "seconds": 0.8286411640001461
+}

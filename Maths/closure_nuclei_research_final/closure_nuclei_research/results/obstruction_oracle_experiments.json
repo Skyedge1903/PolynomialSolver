@@ -1,0 +1,53 @@
+{
+  "exhaustive_systems_n3": 8000,
+  "oracle_queries": 64000,
+  "scale_instances": [
+    {
+      "blocks": 10,
+      "variables": 20,
+      "minimal_generators": "1024",
+      "optimal_cost": "31",
+      "search_nodes": 19,
+      "obstructions_generated": 10,
+      "seconds": 0.0024662499999976717
+    },
+    {
+      "blocks": 25,
+      "variables": 50,
+      "minimal_generators": "33554432",
+      "optimal_cost": "76",
+      "search_nodes": 49,
+      "obstructions_generated": 25,
+      "seconds": 0.014249106999159267
+    },
+    {
+      "blocks": 50,
+      "variables": 100,
+      "minimal_generators": "1125899906842624",
+      "optimal_cost": "155",
+      "search_nodes": 99,
+      "obstructions_generated": 50,
+      "seconds": 0.054725064000194834
+    },
+    {
+      "blocks": 100,
+      "variables": 200,
+      "minimal_generators": "1267650600228229401496703205376",
+      "optimal_cost": "312",
+      "search_nodes": 199,
+      "obstructions_generated": 100,
+      "seconds": 0.210592990000805
+    },
+    {
+      "blocks": 200,
+      "variables": 400,
+      "minimal_generators": "1606938044258990275541962092341162602522202993782792835301376",
+      "optimal_cost": "626",
+      "search_nodes": 399,
+      "obstructions_generated": 200,
+      "seconds": 0.9381147670001155
+    }
+  ],
+  "all_passed": true,
+  "seconds_total": 3.9908399679998183
+}

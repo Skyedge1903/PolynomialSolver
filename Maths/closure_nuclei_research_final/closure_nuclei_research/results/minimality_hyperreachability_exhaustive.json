@@ -1,0 +1,10 @@
+{
+  "variables": 3,
+  "normalized_rule_systems": 8000,
+  "candidate_nonempty_subsets_checked": 56000,
+  "minimal_stopping_sets_certified": 11576,
+  "comparison": "hyper-reachability certificate vs exhaustive proper-subset test",
+  "certificate_tampering_checked": true,
+  "passed": true,
+  "seconds": 0.3508944810000685
+}

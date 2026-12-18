@@ -6,9 +6,17 @@ Ouvrir le fichier HTML dans un navigateur. Les quatre jeux partagent le même no
 
 Démineur · Wumpus · Sudoku · Reines et coloration du graphe
 
-## [Spectral Color](spectral-color/README.md)
+## Maths et recherche
 
-Coloration de graphes, heuristiques et recherches sur les reines.
+- [Rapport Wumpus](Maths/RAPPORT.md) et [analyses](Maths/analyse/)
+- [Note sur le noyau polynomial](Maths/NOTE_NOYAU_POLYNOMIAL.md)
+- [Carnet de recherche](Maths/closure_nuclei_research_final/CARNET_RECHERCHE_MASTER.md) et [reproduction des expériences](Maths/closure_nuclei_research_final/closure_nuclei_research/REPRODUIRE.md)
+
+Le dossier Maths conserve les fichiers d’origine. La V6 à la racine reste le point d’entrée.
+
+## Spectral Color
+
+Coloration de graphes, heuristiques et recherches sur les reines. Le dépôt et ses recherches sont regroupés dans [spectral-color](spectral-color/README.md).
 
 ## Noyau de déduction
 
@@ -26,3 +34,5 @@ console.log(problem.solve([-1,-1,-1]).state) // [-1,-1,0]
 ```
 
 La valeur −1 marque une inconnue. Le moteur peut laisser des variables indéterminées.
+
+Le [mode Live dans 518.fr](http://127.0.0.1:5180/live/polynomial-solver) donne accès au laboratoire intégré.
