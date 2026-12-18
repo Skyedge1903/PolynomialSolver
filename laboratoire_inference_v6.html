@@ -65,6 +65,17 @@ button,input,select{font:inherit}button{cursor:pointer}.app{width:min(1500px,100
 .small-select{background:#0d1729;border:1px solid #2d405e;color:var(--text);padding:8px;border-radius:9px;width:100%;font-size:12px;}
 .config-note{font-size:10px;color:#7f91ad;line-height:1.45;margin:7px 0 0;}
 @media(max-width:620px){.sudoku-board .sudoku-cell{font-size:10px}.queen-color-btn{padding:6px 7px}.queen-board{gap:2px!important;}}
+
+.layout > *, .sidebar > *, .field, .field input, .field select { min-width: 0 }
+.field input, .field select { max-width: 100% }
+.board-wrap { justify-content: safe center }
+@media(max-width:940px) { .layout { grid-template-columns:minmax(0,1fr) } }
+@media(max-width:620px) {
+  .sidebar { grid-template-columns:minmax(0,1fr) }
+  .game-tabs { width:100%; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .game-tabs .tab { white-space:normal; min-width:0; height:100%; padding:6px; text-wrap:balance }
+  .sidebar * { min-width:0; overflow-wrap:anywhere }
+}
 </style>
 </head>
 <body>
