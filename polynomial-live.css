@@ -1,0 +1,304 @@
+/* Les règles de base de cette expérience sont inline et historiques. Ces
+   surcharges gardent le comportement, tout en ramenant toute l'interface
+   dans la palette 518.fr. */
+html, body { color-scheme: dark !important }
+body {
+  background:
+    radial-gradient(ellipse at 18% 0%, rgba(98, 60, 232, .2), transparent 40%),
+    radial-gradient(ellipse at 92% 10%, rgba(139, 108, 255, .12), transparent 34%),
+    #080610 !important;
+  color: #f4f0ff !important;
+  font-family: "518 Mono", "Roboto Mono", ui-monospace, monospace !important;
+}
+.brand-mark {
+  background: linear-gradient(145deg, #623ce8, #8b6cff) !important;
+  color: white !important;
+  box-shadow: 0 0 28px rgba(98, 60, 232, .28) !important;
+}
+.eyebrow, .brand .eyebrow { color: #bba5ff !important }
+.game-tabs { background: rgba(16, 12, 29, .9) !important; border-color: rgba(196,177,255,.2) !important }
+.tab { color: #b7aec8 !important }
+.tab.active {
+  background: linear-gradient(120deg, #623ce8, #8b6cff) !important;
+  color: #fff !important;
+  box-shadow: 0 7px 24px rgba(98, 60, 232, .28) !important;
+}
+.btn { background: #151024 !important; border-color: rgba(196,177,255,.2) !important; color: #f4f0ff !important }
+.btn:hover:not(:disabled) { background: #211832 !important; border-color: #8b6cff !important }
+.btn.primary {
+  background: linear-gradient(120deg, #623ce8, #8b6cff) !important;
+  color: #fff !important;
+  box-shadow: 0 8px 26px rgba(98,60,232,.27) !important;
+}
+.panel { background: linear-gradient(155deg, rgba(21,16,36,.97), rgba(16,12,29,.97)) !important; border-color: rgba(196,177,255,.2) !important }
+.panel-title, .insight h3 { color: #d7cde9 !important }
+.field input, .field select, .preset, .small-select, .queen-palette select {
+  background: #0c0917 !important; border-color: rgba(196,177,255,.2) !important; color: #f4f0ff !important;
+}
+.field input:focus, .field select:focus { border-color: #8b6cff !important; box-shadow: 0 0 0 3px rgba(139,108,255,.16) !important }
+.metric, .board { background: #0c0917 !important; border-color: rgba(196,177,255,.2) !important }
+.game-status { color: #bba5ff !important; background: rgba(98,60,232,.13) !important; border-color: rgba(139,108,255,.3) !important }
+.board { scrollbar-color: #623ce8 #100c1d }
+.cell, .digit-btn, .queen-color-btn {
+  border-color: rgba(196,177,255,.25) !important;
+  background-color: #211a31 !important;
+  color: #eee8ff !important;
+}
+.cell:hover:not(.open):not(:disabled), .digit-btn:hover, .queen-color-btn:hover { background: #302346 !important; border-color: #bba5ff !important }
+.cell.open, .sudoku-cell.given { background: #e7e0f3 !important; color: #100c1d !important }
+.sudoku-cell.user-value { background: #432d70 !important; color: #d4c3ff !important }
+.sudoku-cell.selected { outline: 3px solid #ffcc72; outline-offset:-3px }
+.queen-cell.light:not(.user-value) { background: #d8cceb !important; color: #20172e !important }
+.queen-cell.dark:not(.user-value) { background: #6d5b86 !important; color: #fff !important }
+.queen-cell.user-value { border-color: #bba5ff !important }
+.queen-cell.selected { outline-color: #c9b5ff !important }
+.queen-cell .queen-candidate { color: inherit; font-size:clamp(8px,calc(var(--cell)*.3),14px) }
+.small-select, .queen-palette select { border-radius: 3px !important }
+.hint, .config-note, .footer-note, .method-step p, .insight p, .legend, .board-note { color: #a19aac !important }
+.status-dot { background: #8b6cff !important; box-shadow: 0 0 0 4px rgba(139,108,255,.15) !important }
+.speed-value { color: #bba5ff !important }
+.toggle-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #ded5f5;
+  cursor: pointer;
+}
+.toggle-line input { flex: none; margin: 2px 0 0 }
+.ai-actions .btn { font-size: 11px; padding-inline: 5px }
+input[type=checkbox], input[type=range] { accent-color: #8b6cff !important }
+
+:root {
+  --bg: #080610;
+  --panel: #100c1d;
+  --panel2: #151024;
+  --line: rgba(196, 177, 255, 0.2);
+  --muted: #a19aac;
+  --text: #f4f0ff;
+  --accent: #8b6cff;
+  --accent2: #bba5ff;
+  --danger: #ee6a83;
+  --warning: #e8c15d;
+  --cell: #211a31;
+  --cellhi: #302346;
+  --open: #f4f0ff;
+  --openText: #100c1d;
+  --shadow: 0 22px 65px rgba(0, 0, 0, 0.38);
+  --radius: 3px;
+  font-family: "518 Mono", "Roboto Mono", ui-monospace, monospace;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 18% 0%, rgba(98, 60, 232, 0.18), transparent 38%),
+    radial-gradient(ellipse at 92% 10%, rgba(139, 108, 255, 0.1), transparent 32%),
+    var(--bg);
+}
+
+.app {
+  width: min(1500px, 100%);
+  padding: 22px clamp(14px, 3vw, 42px) 44px;
+}
+
+.topbar {
+  min-height: 74px;
+  padding: 0 0 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand-mark {
+  border-radius: 3px;
+  background: linear-gradient(145deg, #623ce8, #8b6cff);
+  color: #fff;
+  box-shadow: 0 0 28px rgba(98, 60, 232, 0.27);
+}
+
+.brand .eyebrow,
+.eyebrow {
+  color: var(--accent2);
+  letter-spacing: 0.14em;
+}
+
+h1 {
+  color: var(--text);
+  font-family: Arial, sans-serif;
+  font-size: clamp(25px, 3vw, 34px);
+}
+
+.subtitle,
+.hint,
+.method-step p,
+.footer-note {
+  color: var(--muted);
+}
+
+.game-tabs {
+  background: rgba(16, 12, 29, 0.86);
+  border-radius: 3px;
+  backdrop-filter: blur(14px);
+}
+
+.tab {
+  border-radius: 2px;
+  color: #b7aec8;
+}
+
+.tab:hover {
+  background: #211832;
+}
+
+.tab.active {
+  background: linear-gradient(120deg, #623ce8, #8b6cff);
+  color: #fff;
+  box-shadow: 0 7px 24px rgba(98, 60, 232, 0.27);
+}
+
+.btn {
+  border-radius: 3px;
+  background: #151024;
+}
+
+.btn:hover:not(:disabled) {
+  border-color: #8b6cff;
+  background: #211832;
+}
+
+.btn.primary {
+  background: linear-gradient(120deg, #623ce8, #8b6cff);
+  color: #fff;
+  box-shadow: 0 8px 26px rgba(98, 60, 232, 0.25);
+}
+
+.btn.primary:hover:not(:disabled) {
+  background: linear-gradient(120deg, #7655f2, #a48dff);
+}
+
+.panel {
+  background: linear-gradient(155deg, rgba(21, 16, 36, 0.97), rgba(16, 12, 29, 0.97));
+  border-radius: 3px;
+  backdrop-filter: blur(14px);
+}
+
+.panel-title,
+.method-step b {
+  color: #d7cde9;
+}
+
+.field input,
+.field select,
+.preset {
+  background: #0c0917;
+  border-color: rgba(196, 177, 255, 0.18);
+  border-radius: 2px;
+}
+
+.field input:focus,
+.field select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(139, 108, 255, 0.15);
+}
+
+.preset:hover {
+  border-color: var(--accent);
+}
+
+.step-no {
+  background: rgba(139, 108, 255, 0.13);
+  border-radius: 2px;
+}
+
+.metric {
+  background: #0c0917;
+  border-color: rgba(196, 177, 255, 0.17);
+  border-radius: 3px;
+}
+
+.game-status {
+  color: #bba5ff;
+  background: rgba(98, 60, 232, 0.12);
+  border-color: rgba(139, 108, 255, 0.28);
+  border-radius: 2px;
+}
+
+.game-status.won {
+  color: #b7f28d;
+  background: rgba(183, 242, 141, 0.09);
+}
+
+.board {
+  background: #0c0917;
+  border-color: rgba(196, 177, 255, 0.22);
+  border-radius: 3px;
+}
+
+.cell {
+  border-color: rgba(196, 177, 255, 0.24);
+  border-radius: 2px;
+  color: #e7ddff;
+}
+
+.cell:hover:not(:disabled) {
+  border-color: #bba5ff;
+}
+
+.status-dot {
+  box-shadow: 0 0 0 4px rgba(139, 108, 255, 0.13);
+}
+
+.board-wrap,
+.insight {
+  scrollbar-color: #623ce8 #100c1d;
+}
+
+@media (max-width: 720px) {
+  .app {
+    padding: 14px 12px 30px;
+  }
+
+  .topbar {
+    min-height: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.sudoku-cell:not(.given):not(.user-value) { background:#211a31 }
+.sudoku-cell.given .sud-digit { color:#1c112f }
+.sudoku-cell.user-value .sud-digit { color:#76efce }
+.sudoku-cell .sud-candidate-count { color:#d5c9f0 }
+.board button:disabled { opacity:1 }
+.cell.open.mine { background:#982947 !important; color:white !important }
+.cell.flag { color:#ffb5ce !important }
+.cell.open.n2,.cell.open.n6 {color:#065947!important}
+.cell.open.n3 {color:#a41632!important}
+.cell.open.n8 {color:#464057!important}
+#queenSafeColors {white-space:normal;font-size:12px;padding-inline:5px}
+.queen-cell.selected {outline-color:#fff!important;box-shadow:inset 0 0 0 5px #341758}
+.queen-cell.user-value {color:#100c1d; text-shadow:none}
+.game-tabs {flex-wrap:wrap}
+.graph-controls {display:grid;gap:12px;font-size:12px}
+.graph-controls .divider {margin:4px 0}
+.graph-controls output {float:right;color:#c6a9ff}
+#dropGraph {position:relative;text-align:center;padding:20px 4px;cursor:pointer;border:1px dashed #9976ed;background:#211736;color:#eee6ff}
+#dropGraph small {display:block;margin-top:8px;color:#c4addf}
+#dropGraph:is(:focus-within,:hover,.over) {background:#382162}
+#graphFile {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.graph-row {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;font-size:12px;color:#cec1ed;overflow-wrap:anywhere}
+#graphCanvas {display:block;width:100%;margin:16px auto;max-height:65vh;object-fit:contain;background:radial-gradient(ellipse,#22173b,#0d0918 74%);border:1px solid #332744}
+#graphPalette {display:flex;gap:4px;flex-wrap:wrap}
+#graphPalette i {width:13px;height:13px;border-radius:50%}
+#graphMessage {color:#bcf4df;font-size:12px}
+#graphMessage.error {color:#ffb1b8}
+@media(max-width:720px){.graph-view{grid-row:1}.game-tabs .tab{flex:auto}}

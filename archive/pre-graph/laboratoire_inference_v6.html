@@ -1,0 +1,846 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Polynomial Solver · Laboratoire d'inférence — quatre jeux, un noyau polynomial</title>
+<style>
+
+:root{
+  color-scheme:dark;--bg:#0b1020;--panel:#121a2d;--panel2:#172238;--line:#263652;--muted:#91a2bd;
+  --text:#edf3ff;--accent:#70d6c3;--accent2:#7b9cff;--danger:#ff6b7d;--warning:#f2c879;
+  --cell:#263753;--cellhi:#314765;--open:#dbe5f1;--openText:#172238;
+  --shadow:0 18px 50px rgba(0,0,0,.24);--radius:18px;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 18% 0%,#1a2a46 0%,transparent 42%),radial-gradient(ellipse at 90% 15%,#182c3d 0%,transparent 36%),var(--bg);color:var(--text)}
+button,input,select{font:inherit}button{cursor:pointer}.app{width:min(1500px,100%);margin:0 auto;padding:24px clamp(12px,3vw,34px) 36px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:15px;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:14px;min-width:0}.brand-mark{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#76e0cb,#5f8ee8);color:#091422;font-size:23px;font-weight:900;box-shadow:0 8px 26px rgba(92,184,199,.2)}
+.eyebrow{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:800;margin-bottom:4px}h1{font-size:clamp(22px,3vw,30px);letter-spacing:-.04em;line-height:1;margin:0}.subtitle{color:var(--muted);font-size:12px;margin:6px 0 0}.header-actions{display:flex;gap:9px;align-items:center}
+.game-tabs{display:flex;gap:7px;align-items:center;margin:0 0 18px;padding:6px;background:rgba(13,23,41,.75);border:1px solid var(--line);border-radius:13px;width:max-content;max-width:100%;overflow:auto}.tab{border:1px solid transparent;border-radius:9px;background:transparent;color:#9eb0ca;padding:9px 16px;font-size:12px;font-weight:850;white-space:nowrap}.tab:hover{color:white;background:#1a2942}.tab.active{background:linear-gradient(135deg,#83e4d0,#77b8e4);color:#0c1a28;box-shadow:0 6px 18px rgba(93,201,187,.15)}
+.btn{border:1px solid var(--line);border-radius:11px;background:#1a2942;color:var(--text);padding:10px 14px;font-size:12px;font-weight:750;transition:.16s ease;white-space:nowrap}.btn:hover:not(:disabled){transform:translateY(-1px);border-color:#527293;background:#223653}.btn:disabled{opacity:.42;cursor:not-allowed}.btn.primary{background:linear-gradient(135deg,#83e4d0,#77b8e4);border:0;color:#0c1a28;box-shadow:0 7px 22px rgba(93,201,187,.18)}.btn.primary:hover:not(:disabled){background:linear-gradient(135deg,#9af0df,#8cc8ef)}.btn.danger{background:#422438;border-color:#764052;color:#ffc1ca}.btn.ghost{background:transparent}.full{width:100%}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:18px;align-items:start}.panel{background:linear-gradient(165deg,rgba(23,34,56,.96),rgba(17,26,44,.96));border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}.sidebar{display:flex;flex-direction:column;gap:14px}.pad{padding:17px}.panel-title{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#b8c8df;font-weight:850;margin:0 0 14px;display:flex;align-items:center;gap:8px}.panel-title .dot{width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field label{display:block;color:var(--muted);font-size:10px;font-weight:750;margin:0 0 6px}.field input,.field select{width:100%;background:#0d1729;border:1px solid #2d405e;color:var(--text);padding:10px 9px;border-radius:9px;outline:none;font-size:13px;font-weight:750}.field input:focus,.field select:focus{border-color:var(--accent2);box-shadow:0 0 0 3px rgba(123,156,255,.13)}.preset-row{display:flex;gap:6px;margin:12px 0 13px}.preset{flex:1;background:#0d1729;border:1px solid #2c3d59;color:#afbdd2;border-radius:8px;padding:7px 4px;font-size:10px;font-weight:750}.preset:hover{border-color:#6484a9;color:white}.divider{height:1px;background:var(--line);margin:15px 0}.ai-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ai-actions .btn{padding:11px 8px;font-size:11px}.speed-head{display:flex;justify-content:space-between;align-items:center;margin:15px 0 7px}.speed-head label{font-size:11px;color:var(--muted);font-weight:700}.speed-value{font-size:12px;color:var(--accent);font-weight:850;font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}.hint{font-size:10px;color:#7f91ad;line-height:1.55;margin:9px 0 0}.status-line{display:flex;gap:9px;align-items:center;font-size:12px;line-height:1.4;color:#c5d3e6}.status-dot{width:9px;height:9px;background:var(--accent);border-radius:50%;flex:none;box-shadow:0 0 0 4px rgba(112,214,195,.1)}.status-dot.warn{background:var(--warning);box-shadow:0 0 0 4px rgba(242,200,121,.1)}.status-dot.bad{background:var(--danger);box-shadow:0 0 0 4px rgba(255,107,125,.1)}
+.method-steps{display:grid;gap:10px}.method-step{display:grid;grid-template-columns:22px 1fr;gap:9px;align-items:start}.step-no{width:22px;height:22px;border-radius:7px;background:#233b50;color:var(--accent);display:grid;place-items:center;font-size:10px;font-weight:900}.method-step p{font-size:10px;color:#9eafc8;line-height:1.5;margin:1px 0 0}.method-step b{color:#dbe6f5}
+.game-panel{padding:18px;min-width:0}.game-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}.metrics{display:flex;gap:8px;flex-wrap:wrap}.metric{background:#0c1729;border:1px solid #273a57;border-radius:10px;padding:8px 12px;min-width:82px}.metric .value{font-size:17px;font-weight:900;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.metric .name{display:block;color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:.1em;margin-top:1px;font-weight:800}.game-status{font-size:11px;font-weight:800;color:var(--accent);background:rgba(112,214,195,.09);border:1px solid rgba(112,214,195,.22);padding:8px 11px;border-radius:9px}.game-status.lost{color:#ff9eab;background:rgba(255,107,125,.1);border-color:rgba(255,107,125,.25)}.game-status.won{color:#b4f2dc;background:rgba(112,214,195,.12)}
+.board-wrap{overflow:auto;padding:5px 2px 12px;min-height:230px;display:flex;justify-content:center;align-items:flex-start}.board{display:grid;gap:3px;grid-template-columns:repeat(var(--cols),var(--cell));width:max-content;padding:7px;background:#0b1425;border:1px solid #2b3c58;border-radius:12px;box-shadow:inset 0 2px 10px rgba(0,0,0,.22)}.cell{width:var(--cell);height:var(--cell);border:1px solid #3b5272;border-radius:5px;background:linear-gradient(145deg,var(--cellhi),var(--cell));color:#dff8f2;display:grid;place-items:center;padding:0;font-size:calc(var(--cell)*.49);font-weight:950;line-height:1;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 2px 2px rgba(0,0,0,.18);user-select:none;transition:background .08s,border-color .08s}.cell:hover:not(.open):not(:disabled){background:#3a5273;border-color:#75a0c8}.cell.open{background:var(--open);border-color:#c1d0df;color:var(--openText);box-shadow:none;cursor:default}.cell.zero{background:#cbd8e6}.cell.flag{color:#ffb2bd;border-color:#8f5262;background:#493145}.cell.mine{background:#8c384c;border-color:#da7181;color:white}.cell.exploded{background:#ff6078;box-shadow:0 0 0 2px #ffc0c8}.cell.hint-safe{outline:2px solid #70d6c3;outline-offset:1px}.cell.hint-danger{outline:2px solid #ff9a76;outline-offset:1px}.n1{color:#2463c4!important}.n2{color:#16815e!important}.n3{color:#d24a52!important}.n4{color:#5d4cb4!important}.n5{color:#9a4f20!important}.n6{color:#147f91!important}.n7{color:#26354d!important}.n8{color:#6b7480!important}
+.board-footer{display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid var(--line);padding-top:12px;flex-wrap:wrap}.legend{display:flex;gap:14px;flex-wrap:wrap;color:#94a6c0;font-size:10px}.legend span{display:inline-flex;gap:5px;align-items:center}.legend i{width:8px;height:8px;border-radius:3px;background:#334967;display:inline-block}.legend .lg-open{background:#dbe5f1}.legend .lg-flag{background:#d98295}.board-note{color:#7387a4;font-size:10px}
+.insight-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(230px,.7fr);gap:14px;margin-top:14px}.insight{padding:15px 16px;min-height:114px}.insight h3{margin:0 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:#b8c8df}.insight p{font-size:11px;line-height:1.6;color:#9fb0c8;margin:0}.reason-tag{display:inline-flex;align-items:center;gap:6px;font-size:9px;letter-spacing:.08em;text-transform:uppercase;font-weight:900;border-radius:6px;padding:4px 7px;margin-bottom:8px;background:rgba(112,214,195,.1);color:var(--accent)}.reason-tag.guess{background:rgba(242,200,121,.11);color:var(--warning)}.reason-tag.error{background:rgba(255,107,125,.12);color:#ff9eab}.log{display:grid;gap:6px;max-height:142px;overflow:auto}.log-item{display:flex;gap:8px;color:#92a4bd;font-size:10px;line-height:1.4}.log-item strong{color:#d8e4f3;font-weight:800}.log-time{color:#687e9d;min-width:90px;font-variant-numeric:tabular-nums}.footer-note{font-size:9px;color:#667b99;margin-top:15px;line-height:1.55}
+/* Sudoku board */
+.board.sudoku-board{gap:0;grid-template-columns:repeat(var(--cols),var(--cell));padding:6px}.sudoku-cell{width:var(--sCell);height:var(--sCell);border:1px solid #536984;border-radius:0;background:#101b30;color:#eef5ff;padding:0;position:relative;display:grid;place-items:center;font-weight:800}.sudoku-cell.selected{background:#24465b;outline:2px solid var(--accent);outline-offset:-2px;z-index:1}.sudoku-cell.given .sud-digit{color:#d6e5fa}.sudoku-cell.user-value .sud-digit{color:#70d6c3}.sud-digit{font-size:clamp(17px,2.1vw,25px);line-height:1}.pencils{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);width:100%;height:100%;padding:2px;color:#8296b2;font-size:clamp(7px,.8vw,10px);font-weight:600;line-height:1}.pencils span{display:grid;place-items:center}.pencils span.off{opacity:0}.sudoku-tools{display:flex;justify-content:center;align-items:center;gap:7px;flex-wrap:wrap;padding:6px 0 2px}.digit-btn{width:36px;height:34px;border-radius:8px;border:1px solid #344a68;background:#101b30;color:#dce8f8;font-weight:850}.digit-btn:hover{background:#25415c;border-color:#70d6c3}.digit-btn.clear{width:auto;padding:0 12px;color:#ffb3bd}.hidden{display:none!important}
+@media(max-width:940px){.layout{grid-template-columns:1fr}.sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.sidebar .method-panel{grid-column:span 2}.insight-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.app{padding:16px 9px 28px}.topbar{align-items:flex-start}.sidebar{grid-template-columns:1fr}.sidebar .method-panel{grid-column:auto}.game-panel{padding:11px}.insight-grid{grid-template-columns:1fr}.metric{min-width:70px;padding:7px 9px}.metric .value{font-size:15px}.subtitle{max-width:230px}.tab{padding:8px 11px}.sudoku-cell{width:clamp(31px,9vw,40px);height:clamp(31px,9vw,40px)}}
+
+
+/* Sudoku paramétrique : le nombre de colonnes vient de --cols, jamais d'une valeur fixe de 9. */
+.sudoku-board{gap:0!important;padding:6px!important;grid-template-columns:repeat(var(--cols),var(--cell))!important;}
+.sudoku-board .sudoku-cell{width:var(--cell)!important;height:var(--cell)!important;min-width:0!important;border-radius:0!important;padding:0!important;}
+.sudoku-cell.given{background:#1b3556;color:#e5f0ff;font-weight:950;}
+.sudoku-cell.user-value{background:#143d3d;color:#81ead0;font-weight:950;}
+.sudoku-cell.selected{outline:2px solid #7fe6d0;outline-offset:-3px;background:#24445a;z-index:2;}
+.sudoku-cell .sud-digit{font-size:clamp(11px,calc(var(--cell)*.52),22px);}
+.sudoku-cell .sud-candidate-count{font-size:clamp(8px,calc(var(--cell)*.24),11px);color:#89a2c2;}
+.sudoku-tools{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:6px 0 12px;}
+.digit-btn{min-width:34px;height:34px;border:1px solid #35516f;border-radius:8px;background:#14243a;color:#e8f2ff;font-weight:850;font-size:12px;}
+.digit-btn:hover{border-color:var(--accent);background:#203a54;}
+.digit-btn.clear{min-width:58px;color:#ffb6c1;}
+/* Graphe de la reine : les sommets du graphe sont affichés comme les cases d'un échiquier. */
+.queen-board{gap:3px!important;padding:7px!important;grid-template-columns:repeat(var(--cols),var(--cell))!important;}
+.queen-cell{width:var(--cell);height:var(--cell);min-width:0;border:1px solid #62748f;border-radius:4px;padding:0;display:grid;place-items:center;font-weight:900;color:#0b1524;position:relative;}
+.queen-cell.light{background:#d6e0ed;color:#17263a;}
+.queen-cell.dark{background:#8294ad;color:#101c2c;}
+.queen-cell.given{box-shadow:inset 0 0 0 2px rgba(255,255,255,.55);}
+.queen-cell.user-value{border:2px solid #72dfc9;}
+.queen-cell.selected{outline:3px solid #8cebd8;outline-offset:-3px;z-index:2;}
+.queen-cell.attacked:not(.selected){box-shadow:inset 0 0 0 3px rgba(255,205,120,.92);}
+.queen-cell .queen-symbol{font-size:clamp(12px,calc(var(--cell)*.43),21px);line-height:1;text-shadow:0 1px 1px rgba(255,255,255,.25);}
+.queen-cell .queen-candidate{font-size:clamp(8px,calc(var(--cell)*.22),11px);color:#24364e;}
+.queen-palette{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:6px 0 13px;}
+.queen-palette select{min-width:150px;max-width:230px;background:#14243a;color:#e9f1fb;border:1px solid #405876;border-radius:9px;padding:8px 10px;font-size:11px;font-weight:800;}
+.queen-color-btn{border:1px solid #405876;border-radius:9px;padding:7px 9px;background:#14243a;color:#e9f1fb;font-size:10px;font-weight:800;display:flex;align-items:center;gap:6px;}
+.queen-color-btn .swatch{width:14px;height:14px;border-radius:4px;display:inline-block;border:1px solid rgba(255,255,255,.55);}
+.queen-color-btn:disabled{opacity:.35;cursor:not-allowed;}
+.queen-color-btn.clear{color:#ffb6c1;}
+.queen-help{color:#8fa4bf;font-size:10px;text-align:center;margin:0 0 10px;line-height:1.5;}
+.small-select{background:#0d1729;border:1px solid #2d405e;color:var(--text);padding:8px;border-radius:9px;width:100%;font-size:12px;}
+.config-note{font-size:10px;color:#7f91ad;line-height:1.45;margin:7px 0 0;}
+@media(max-width:620px){.sudoku-board .sudoku-cell{font-size:10px}.queen-color-btn{padding:6px 7px}.queen-board{gap:2px!important;}}
+
+.layout > *, .sidebar > *, .field, .field input, .field select { min-width: 0 }
+.field input, .field select { max-width: 100% }
+.board-wrap { justify-content: safe center }
+@media(max-width:940px) { .layout { grid-template-columns:minmax(0,1fr) } }
+@media(max-width:620px) {
+  .sidebar { grid-template-columns:minmax(0,1fr) }
+  .game-tabs { width:100%; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .game-tabs .tab { white-space:normal; min-width:0; height:100%; padding:6px; text-wrap:balance }
+  .sidebar * { min-width:0; overflow-wrap:anywhere }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">✣</div><div><div class="eyebrow">Laboratoire d'inférence · noyau polynomial commun</div><h1 id="pageTitle">Démineur</h1><p class="subtitle" id="pageSubtitle">Quatre jeux, un même noyau logique de résolution.</p></div></div>
+    <div class="header-actions"><button class="btn ghost" id="resetBtn">↻ Nouvelle partie</button></div>
+  </header>
+  <nav class="game-tabs" aria-label="Sélection du jeu">
+    <button class="tab active" data-game="mines">✣ Démineur</button>
+    <button class="tab" data-game="wumpus">◈ Wumpus</button>
+    <button class="tab" data-game="sudoku">▦ Sudoku</button>
+    <button class="tab" data-game="queen">♛ Reines · coloration du graphe</button>
+  </nav>
+  <main class="layout">
+    <aside class="sidebar">
+      <section class="panel pad">
+        <h2 class="panel-title"><span class="dot"></span> Paramètres du jeu</h2>
+        <div id="gridConfig">
+          <div class="field-grid">
+            <div class="field"><label for="rowsInput">Lignes</label><input id="rowsInput" type="number" min="6" max="24" value="12"></div>
+            <div class="field"><label for="colsInput">Colonnes</label><input id="colsInput" type="number" min="6" max="24" value="12"></div>
+            <div class="field" style="grid-column:1/-1"><label id="hazardLabel" for="hazardInput">Nombre de mines</label><input id="hazardInput" type="number" min="1" max="575" value="22"></div>
+          </div>
+          <div class="preset-row" id="presetRow"><button class="preset" data-preset="beginner">Débutant</button><button class="preset" data-preset="intermediate">Moyen</button><button class="preset" data-preset="expert">Expert</button></div>
+          <p class="config-note" id="mineCoreNote">Toutes les déductions utilisent le noyau commun : propagation des bornes, différences de contraintes incluses et réinjection bornée.</p>
+        </div>
+        <div id="sudokuConfig" class="hidden">
+          <div class="field"><label for="sudokuSize">Ordre du Sudoku</label><select class="small-select" id="sudokuSize"><option value="4">4 × 4 · blocs 2 × 2</option><option value="6">6 × 6 · blocs 2 × 3</option><option value="9" selected>9 × 9 · blocs 3 × 3</option><option value="12">12 × 12 · blocs 3 × 4</option><option value="16">16 × 16 · blocs 4 × 4</option></select></div>
+          <div class="field" style="margin-top:10px"><label for="sudokuDifficulty">Difficulté</label><select class="small-select" id="sudokuDifficulty"><option value="veryEasy">Très facile</option><option value="easy">Facile</option><option value="normal" selected>Normal</option><option value="hard">Difficile</option><option value="veryHard">Très difficile</option><option value="legendary">Légendaire</option></select></div>
+          <p class="hint">Chaque nouvelle grille est générée aléatoirement. La difficulté règle la densité d'indices de départ ; les tailles 4, 6, 9, 12 et 16 restent disponibles. Une solution valide est construite avant le masquage, mais l'unicité n'est pas garantie.</p>
+        </div>
+        <div id="queenConfig" class="hidden">
+          <div class="field-grid">
+            <div class="field"><label for="queenSize">Dimension N</label><input id="queenSize" type="number" min="1" max="40" step="1" value="7" /></div>
+            <div class="field"><label for="queenColorCount">Couleurs disponibles</label><input id="queenColorCount" type="number" min="7" max="25" step="1" value="7" /></div>
+          </div>
+          <button class="btn ghost full" id="queenSafeColors" type="button" style="margin-top:9px">Utiliser la borne suffisante Δ + 1</button>
+          <p class="hint">Toutes les dimensions entières de 1 à 40 sont disponibles. Le nombre de couleurs est réglable de N à 4N−3. Avec N couleurs, on étudie la coloration minimale ; la borne 4N−3 garantit qu'une coloration existe pour toute dimension. L'échiquier démarre toujours vide.</p>
+        </div>
+        <button class="btn primary full" id="newGameBtn" style="margin-top:13px">Créer la grille</button>
+        <p class="hint" id="gameHint">Premier clic toujours sans mine. Clic gauche : révéler · clic droit : poser ou retirer un drapeau.</p>
+        <div class="divider"></div>
+        <h2 class="panel-title"><span class="dot"></span> Pilote automatique</h2>
+        <div class="ai-actions"><button class="btn" id="oneMoveBtn">◎ 1 déduction</button><button class="btn primary" id="finishBtn">▶ Finir la partie</button></div>
+        <div class="speed-head"><label for="speedInput">Cadence cible</label><span class="speed-value" id="speedLabel">5,00 actions/s</span></div>
+        <input id="speedInput" type="range" min="0.25" max="40" step="0.25" value="5">
+        <p class="hint" id="actualSpeedLabel" aria-live="polite">Cadence réelle : en attente.</p>
+        <label class="toggle-line"><input id="heuristicMode" type="checkbox" checked> Autoriser les choix heuristiques si bloqué</label>
+        <p class="config-note">Une heuristique n'est pas une preuve : elle peut faire perdre au Démineur ou bloquer le Wumpus. En mode strict, les quatre jeux s’arrêtent au point fixe ; en mode heuristique, ils essaient des candidats sans retour arrière.</p>
+        <button class="btn danger full" id="stopBtn" style="margin-top:11px" disabled>Ⅱ Arrêter l'automatique</button>
+        <p class="hint" id="autoHint">Le mode continu s'arrête à la victoire, à la défaite, à une contradiction ou lorsque le moteur ne peut plus déduire.</p>
+      </section>
+      <section class="panel pad"><h2 class="panel-title"><span class="dot"></span> État du raisonnement</h2><div class="status-line"><span class="status-dot" id="solverDot"></span><span id="solverStatus">En attente.</span></div><p class="hint" id="solverMeta">Le noyau ne reçoit que les observations publiques, jamais les dangers ou solutions cachés.</p></section>
+      <section class="panel pad method-panel"><h2 class="panel-title"><span class="dot"></span> Noyau logique commun</h2>
+        <div class="method-steps">
+          <div class="method-step"><span class="step-no">1</span><p><b>Variables binaires.</b> Chaque fait ou couple (case, valeur) est codé par 0, 1 ou inconnu.</p></div>
+          <div class="method-step"><span class="step-no">2</span><p><b>Contraintes cardinales.</b> Les perceptions deviennent des bornes sur des sommes de variables.</p></div>
+          <div class="method-step"><span class="step-no">3</span><p><b>Propagation.</b> Bornes locales, différences de contraintes incluses, réinjection bornée et appariement biparti.</p></div>
+          <div class="method-step"><span class="step-no">4</span><p><b>Décision.</b> Les faits forcés passent d'abord ; sinon, une heuristique est explicitement signalée. Pas de backtracking ni d'énumération.</p></div>
+        </div>
+        <p class="hint">Garde-fous du noyau : 96 contraintes dérivées au maximum, 24 ajouts par passe et 180 000 comparaisons de paires au maximum. Atteindre un plafond peut rendre le solveur incomplet, jamais transformer une hypothèse en certitude.</p>
+      </section>
+    </aside>
+    <section>
+      <div class="panel game-panel">
+        <div class="game-head"><div class="metrics">
+          <div class="metric"><div class="value" id="metric1">022</div><span class="name" id="metric1Name">Mines restantes</span></div>
+          <div class="metric"><div class="value" id="timer">00:00</div><span class="name">Temps</span></div>
+          <div class="metric"><div class="value" id="moveCount">0</div><span class="name">Actions</span></div>
+        </div><div class="game-status" id="gameStatus">Prêt à jouer</div></div>
+        <div class="board-wrap"><div class="board" id="board" aria-label="Plateau de jeu"></div></div>
+        <div id="sudokuTools" class="sudoku-tools hidden" aria-label="Clavier Sudoku"></div>
+        <div id="queenTools" class="queen-palette hidden" aria-label="Palette des couleurs"></div>
+        <p id="queenHelp" class="queen-help hidden">La grille démarre sans couleur : sélectionnez une case puis une couleur. Vos choix restent modifiables.</p>
+        <div class="board-footer"><div class="legend" id="legend"><span><i></i> Cachée</span><span><i class="lg-open"></i> Révélée</span><span><i class="lg-flag"></i> Drapeau</span></div><div class="board-note" id="boardDimensions">12 × 12</div></div>
+      </div>
+      <div class="insight-grid">
+        <section class="panel insight"><h3>Dernière décision du moteur</h3><div class="reason-tag" id="reasonTag">Aucune décision</div><p id="reasonText">Lance une partie pour commencer.</p></section>
+        <section class="panel insight"><h3>Journal des actions</h3><div class="log" id="actionLog"><div class="log-item"><span class="log-time">—</span><span>Laboratoire initialisé.</span></div></div></section>
+      </div>
+      <p class="footer-note" id="footerNote">Le moteur commun est polynomial : propagation de bornes, différences de contraintes incluses et appariement biparti. Les cas non déductibles sont signalés ; aucune configuration de puzzle n'est énumérée.</p>
+    </section>
+  </main>
+</div>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const ui = {
+  title:$('pageTitle'), subtitle:$('pageSubtitle'), board:$('board'), rows:$('rowsInput'), cols:$('colsInput'), hazard:$('hazardInput'), hazardLabel:$('hazardLabel'),
+  gridConfig:$('gridConfig'), sudokuConfig:$('sudokuConfig'), queenConfig:$('queenConfig'), sudokuSize:$('sudokuSize'), sudokuDifficulty:$('sudokuDifficulty'), queenSize:$('queenSize'),
+  presetRow:$('presetRow'), hint:$('gameHint'), autoHint:$('autoHint'), heuristic:$('heuristicMode'),
+  queenTools:$('queenTools'), queenHelp:$('queenHelp'), queenColorCount:$('queenColorCount'), queenSafeColors:$('queenSafeColors'),
+  metric1:$('metric1'), metric1Name:$('metric1Name'), timer:$('timer'), moves:$('moveCount'), status:$('gameStatus'), dimensions:$('boardDimensions'), legend:$('legend'),
+  solverStatus:$('solverStatus'), solverMeta:$('solverMeta'), solverDot:$('solverDot'), reasonTag:$('reasonTag'), reasonText:$('reasonText'), log:$('actionLog'),
+  speed:$('speedInput'), speedLabel:$('speedLabel'), actualSpeed:$('actualSpeedLabel'), one:$('oneMoveBtn'), finish:$('finishBtn'), stop:$('stopBtn'), reset:$('resetBtn'), newGame:$('newGameBtn'),
+  sudokuTools:$('sudokuTools'), footerNote:$('footerNote')
+};
+const DIR8=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+const DIR4=[[-1,0],[0,-1],[0,1],[1,0]];
+const SYMBOLS='123456789ABCDEFGH';
+let activeGame='mines', game=null, autoRunning=false, autoTimeout=null, clockInterval=null, gameStart=null, elapsed=0, renderKey='', boardButtons=[], selectedCell=-1, lastCore=null, logRows=[], recentActions=[];
+
+// ---------- Noyau unique : contraintes cardinales + all-different ----------
+// Tous les jeux encodent leur état dans des variables binaires {-1,0,1}.
+// La propagation par inclusion dérive B\A lorsque A⊂B. Le nombre de contraintes dérivées et
+// le nombre d'ajouts par passe sont bornés : le coût reste polynomial.
+class PolynomialInferenceCore {
+  constructor(variableCount, constraints=[], allDifferent=[], options={}) {
+    this.variableCount=variableCount;
+    this.constraints=constraints.map(c=>({
+      vars:[...new Set(c.vars)], lo:c.lo, hi:c.hi, label:c.label||'contrainte', derived:false
+    }));
+    this.allDifferent=allDifferent;
+    this.maxDerived=options.maxDerived??96;
+    this.maxAddsPerRound=options.maxAddsPerRound??24;
+    this.maxPairChecks=options.maxPairChecks??180000;
+  }
+  solve(initialState) {
+    const state=initialState.slice(), reasons=Array(this.variableCount).fill(null);
+    let rounds=0, updates=0, contradiction=null, derivedCount=0, pairChecks=0, capped=false, converged=false;
+    const pool=this.constraints.map(c=>({...c,vars:c.vars.slice()}));
+    const byKey=new Map(pool.map(c=>[this.key(c.vars),c]));
+    // Chaque variable est fixée au plus une fois ; chaque borne entière ne peut
+    // être resserrée qu'un nombre polynomial de fois. Cette garde est donc
+    // polynomialement bornée, sans confondre une stabilisation à la dernière
+    // passe avec un dépassement de limite.
+    const maxRounds=this.variableCount + 2*(this.constraints.length+this.maxDerived)*Math.max(1,this.variableCount) + 8;
+    const assign=(v,value,why)=>{
+      if(state[v]===value)return false;
+      if(state[v]!==-1){contradiction=contradiction||`Affectations incompatibles sur la variable ${v}.`;return false;}
+      state[v]=value;reasons[v]=why;updates++;return true;
+    };
+    while(rounds<maxRounds&&!contradiction){
+      rounds++;let changed=false,derivedAdded=0;
+      const residuals=[];
+      // Propagation des bornes : somme inconnue ∈ [lo - déjà-vrais, hi - déjà-vrais].
+      for(const c of pool){
+        let ones=0;const vars=[];
+        for(const v of c.vars){if(state[v]===1)ones++;else if(state[v]===-1)vars.push(v);}
+        const lo=Math.max(0,c.lo-ones),hi=Math.min(vars.length,c.hi-ones);
+        if(lo>hi){contradiction=`Contradiction dans « ${c.label} » : intervalle [${lo}, ${hi}] impossible.`;break;}
+        if(!vars.length)continue;
+        if(hi===0){for(const v of vars)changed=assign(v,0,`Borne supérieure de ${c.label}`)||changed;continue;}
+        if(lo===vars.length){for(const v of vars)changed=assign(v,1,`Borne inférieure de ${c.label}`)||changed;continue;}
+        residuals.push({vars,lo,hi,label:c.label,set:new Set(vars)});
+      }
+      if(contradiction)break;
+      // Déduplication et intersection des intervalles sur un même ensemble.
+      const grouped=new Map();
+      for(const r of residuals){
+        const key=this.key(r.vars),old=grouped.get(key);
+        if(!old)grouped.set(key,{...r});
+        else{old.lo=Math.max(old.lo,r.lo);old.hi=Math.min(old.hi,r.hi);if(old.lo>old.hi){contradiction=`Contraintes incompatibles sur le même ensemble (${old.label}, ${r.label}).`;break;}}
+      }
+      if(contradiction)break;
+      const rs=[...grouped.values()];
+      // Propagation par inclusion, avec réinjection des différences intermédiaires.
+        // Index inversé variable -> contraintes qui la contiennent. Si A⊂B,
+        // toute variable choisie dans A appartient forcément à B : les paires
+        // disjointes sont donc éliminées sans même être comparées.
+        const postings=new Map();
+        for(const r of rs)for(const v of r.vars){let list=postings.get(v);if(!list){list=[];postings.set(v,list);}list.push(r);}
+        outer: for(const small of rs){
+          if(!small.vars.length)continue;
+          let pivot=small.vars[0],candidateList=postings.get(pivot)||[];
+          for(let k=1;k<small.vars.length;k++){const list=postings.get(small.vars[k])||[];if(list.length<candidateList.length){pivot=small.vars[k];candidateList=list;}}
+          for(const large of candidateList){
+            if(large.vars.length<=small.vars.length)continue;
+            if(++pairChecks>this.maxPairChecks){capped=true;break outer;}
+            let included=true;for(const v of small.vars){if(!large.set.has(v)){included=false;break;}}
+            if(!included)continue;
+            const diff=large.vars.filter(v=>!small.set.has(v));
+            // Si sum(A)∈[a.lo,a.hi], sum(B)∈[b.lo,b.hi], alors
+            // sum(B\A)∈[b.lo-a.hi,b.hi-a.lo]. C'est une borne nécessaire, donc sûre.
+            const lo=Math.max(0,large.lo-small.hi),hi=Math.min(diff.length,large.hi-small.lo);
+            if(lo>hi){contradiction=`Différence incompatible entre « ${small.label} » et « ${large.label} ».`;break outer;}
+            if(lo===0&&hi===diff.length)continue;
+            const key=this.key(diff),existing=byKey.get(key);
+            if(existing){
+              const nextLo=Math.max(existing.lo,lo),nextHi=Math.min(existing.hi,hi);
+              if(nextLo>nextHi){contradiction=`Contraintes dérivées contradictoires pour ${key}.`;break outer;}
+              if(nextLo!==existing.lo||nextHi!==existing.hi){existing.lo=nextLo;existing.hi=nextHi;changed=true;}
+            }else if(derivedCount<this.maxDerived&&derivedAdded<this.maxAddsPerRound){
+              const c={vars:diff.slice(),lo,hi,label:`Différence (${large.label} − ${small.label})`,derived:true};
+              pool.push(c);byKey.set(key,c);derivedCount++;derivedAdded++;changed=true;
+            }
+          }
+        }
+      if(contradiction)break;
+      // all-different : Régin / filtrage par graphe alternant. Un seul
+      // appariement maximum saturant les cases suffit, puis les composantes
+      // fortement connexes et les chemins vers les valeurs libres identifient
+      // toutes les arêtes supportées. On évite un nouvel appariement par candidat.
+      for(const group of this.allDifferent){
+        const result=this.propagateAllDifferent(group,state,assign);
+        if(result.contradiction){contradiction=result.contradiction;break;}
+        changed=changed||result.changed;
+      }
+      if(!changed){converged=true;break;}
+    }
+    if(!converged&&rounds>=maxRounds&&!contradiction)contradiction='Limite interne de propagation atteinte ; aucun résultat n’est certifié au-delà.';
+    return {state,reasons,rounds,updates,contradiction,stable:!contradiction,derivedCount,pairChecks,capped,constraintCount:pool.length};
+  }
+  key(vars){return [...vars].sort((a,b)=>a-b).join(',');}
+  propagateAllDifferent(group,state,assign){
+    const fixedByCell=new Map(),used=new Set();let changed=false;
+    for(const cell of group.cells){
+      const fixed=[];for(const value of group.values)if(state[group.varOf(cell,value)]===1)fixed.push(value);
+      if(fixed.length>1)return {contradiction:`Plusieurs valeurs fixées dans « ${group.label} ».`};
+      if(fixed.length){if(used.has(fixed[0]))return {contradiction:`Valeur répétée dans « ${group.label} ».`};used.add(fixed[0]);fixedByCell.set(cell,fixed[0]);}
+    }
+    const available=group.values.filter(value=>!used.has(value));
+    const openCells=group.cells.filter(cell=>!fixedByCell.has(cell));
+    if(openCells.length>available.length)return {contradiction:`Trop de cases pour les valeurs restantes dans « ${group.label} ».`};
+    const domains=[];
+    let uniform=true;
+    for(let i=0;i<openCells.length;i++){
+      const cell=openCells[i];
+      for(const value of used){const v=group.varOf(cell,value);if(state[v]===-1)changed=assign(v,0,`Valeur déjà utilisée dans ${group.label}`)||changed;}
+      const domain=available.filter(value=>state[group.varOf(cell,value)]!==0);
+      if(!domain.length)return {contradiction:`Aucun candidat dans « ${group.label} ».`};
+      if(domain.length!==available.length)uniform=false;
+      domains.push(domain);
+    }
+    // Graphe biparti complet : il existe une injection pour toute case et
+    // chaque arête appartient à au moins un appariement saturant les cases.
+    if(uniform)return {changed};
+    if(!openCells.length)return {changed};
+
+    const U=openCells.length,V=available.length,valueIndex=new Map(available.map((v,i)=>[v,i]));
+    const matchCell=Array(U).fill(-1),matchValue=Array(V).fill(-1);
+    const order=range(U).sort((a,b)=>domains[a].length-domains[b].length);
+    // Chemins augmentants BFS : appariement maximum en temps polynomial.
+    for(const root of order){
+      const queue=[root],seenCells=new Uint8Array(U),seenValues=new Uint8Array(V),parentValue=Array(V).fill(-1);
+      seenCells[root]=1;let free=-1;
+      for(let qi=0;qi<queue.length&&free<0;qi++){
+        const cell=queue[qi];
+        for(const value of domains[cell]){
+          const vi=valueIndex.get(value);if(seenValues[vi])continue;
+          seenValues[vi]=1;parentValue[vi]=cell;const owner=matchValue[vi];
+          if(owner<0){free=vi;break;}
+          if(!seenCells[owner]){seenCells[owner]=1;queue.push(owner);}
+        }
+      }
+      if(free<0)return {contradiction:`Aucun appariement complet dans « ${group.label} ».`};
+      let vi=free;
+      while(true){const cell=parentValue[vi],previous=matchCell[cell];matchCell[cell]=vi;matchValue[vi]=cell;if(previous<0)break;matchValue[previous]=-1;vi=previous;}
+    }
+
+    // Graphe alternant orienté : arêtes appariées valeur -> case,
+    // arêtes non appariées case -> valeur.
+    const count=U+V,adj=Array.from({length:count},()=>[]),rev=Array.from({length:count},()=>[]);
+    const edge=(from,to)=>{adj[from].push(to);rev[to].push(from);};
+    for(let i=0;i<U;i++)for(const value of domains[i]){
+      const vi=valueIndex.get(value),vn=U+vi;
+      if(matchCell[i]===vi)edge(vn,i);else edge(i,vn);
+    }
+    // Kosaraju itératif (évite toute profondeur récursive dépendant de la grille).
+    const seen=new Uint8Array(count),finish=[];
+    for(let root=0;root<count;root++)if(!seen[root]){
+      const stack=[[root,0]];seen[root]=1;
+      while(stack.length){const top=stack[stack.length-1],node=top[0];if(top[1]<adj[node].length){const next=adj[node][top[1]++];if(!seen[next]){seen[next]=1;stack.push([next,0]);}}else{finish.push(node);stack.pop();}}
+    }
+    const component=Array(count).fill(-1);let componentId=0;
+    for(let k=finish.length-1;k>=0;k--){const root=finish[k];if(component[root]>=0)continue;const stack=[root];component[root]=componentId;while(stack.length){const node=stack.pop();for(const prev of rev[node])if(component[prev]<0){component[prev]=componentId;stack.push(prev);}}componentId++;}
+    // Toute valeur libre peut terminer un chemin alternant. Les valeurs
+    // atteignables en sens inverse (dans le graphe orienté) supportent aussi
+    // l'arête qui y mène ; les autres arêtes ne sont supportées que par un cycle.
+    const canReachFree=new Uint8Array(count),queue=[];
+    for(let vi=0;vi<V;vi++)if(matchValue[vi]<0){const node=U+vi;canReachFree[node]=1;queue.push(node);}
+    for(let qi=0;qi<queue.length;qi++){const node=queue[qi];for(const prev of rev[node])if(!canReachFree[prev]){canReachFree[prev]=1;queue.push(prev);}}
+    for(let i=0;i<U;i++)for(const value of domains[i]){
+      const vi=valueIndex.get(value);if(matchCell[i]===vi)continue;
+      const node=U+vi;
+      if(component[i]!==component[node]&&!canReachFree[node]){
+        const variable=group.varOf(openCells[i],value);
+        if(state[variable]===-1)changed=assign(variable,0,`Arête sans appariement support dans ${group.label}`)||changed;
+      }
+    }
+    return {changed};
+  }
+
+}
+
+function neighbors(index,rows,cols,dirs=DIR8){const r=Math.floor(index/cols),c=index%cols,out=[];for(const [dr,dc] of dirs){const rr=r+dr,cc=c+dc;if(rr>=0&&rr<rows&&cc>=0&&cc<cols)out.push(rr*cols+cc);}return out;}
+function clampInt(v,min,max,fallback){const n=Number.parseInt(v,10);return Number.isFinite(n)?Math.max(min,Math.min(max,n)):fallback;}
+function randomInt(n){return Math.floor(Math.random()*n);}
+function shuffle(items){const a=items.slice();for(let i=a.length-1;i>0;i--){const j=randomInt(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
+function range(n){return Array.from({length:n},(_,i)=>i);}
+function formatTime(s){s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+function setReason(type,title,text){ui.reasonTag.className='reason-tag'+(type==='guess'?' guess':type==='error'?' error':'');ui.reasonTag.textContent=title;ui.reasonText.textContent=text;}
+function setSolver(text,meta='',kind='ok'){ui.solverStatus.textContent=text;ui.solverMeta.textContent=meta;ui.solverDot.className='status-dot'+(kind==='warn'?' warn':kind==='bad'?' bad':'');}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+function log(message){const now=new Date(),stamp=now.toLocaleTimeString('fr-FR',{hour12:false})+'.'+String(now.getMilliseconds()).padStart(3,'0');logRows.unshift({stamp,message});logRows=logRows.slice(0,45);ui.log.innerHTML=logRows.map(x=>`<div class="log-item"><span class="log-time">${x.stamp}</span><span>${escapeHtml(x.message)}</span></div>`).join('');}
+function startClock(){if(gameStart===null)gameStart=performance.now();if(!clockInterval)clockInterval=setInterval(()=>{if(gameStart!==null)ui.timer.textContent=formatTime(elapsed+(performance.now()-gameStart)/1000);},250);}
+function stopClock(){if(gameStart!==null){elapsed+=(performance.now()-gameStart)/1000;gameStart=null;}if(clockInterval){clearInterval(clockInterval);clockInterval=null;}ui.timer.textContent=formatTime(elapsed);}
+function countAction(){startClock();game.moves++;ui.moves.textContent=String(game.moves);recentActions.push(performance.now());recentActions=recentActions.filter(t=>performance.now()-t<5000);updateActualRate();}
+function updateActualRate(){if(recentActions.length<2){ui.actualSpeed.textContent='Cadence réelle : mesure en cours.';return;}const span=(recentActions.at(-1)-recentActions[0])/1000,rate=span>0?(recentActions.length-1)/span:0;ui.actualSpeed.textContent=`Cadence réelle : ${rate.toFixed(2).replace('.',',')} action(s)/s`;}
+function setStatus(text,kind='normal'){ui.status.textContent=text;ui.status.className='game-status'+(kind==='lost'?' lost':kind==='won'?' won':'');}
+function stopAuto(why='Automatique arrêté.'){autoRunning=false;if(autoTimeout){clearTimeout(autoTimeout);autoTimeout=null;}ui.stop.disabled=true;ui.one.disabled=false;ui.finish.disabled=false;if(why)log(why);}
+function resetCommon(){stopAuto('');stopClock();elapsed=0;gameStart=null;ui.timer.textContent='00:00';recentActions=[];ui.actualSpeed.textContent='Cadence réelle : en attente.';lastCore=null;selectedCell=-1;}
+function heuristicAllowed(){return ui.heuristic.checked;}
+function analysisMeta(a){return `${a.rounds} passe(s), ${a.updates} affectation(s), ${a.derivedCount} contrainte(s) dérivée(s), ${a.pairChecks||0} comparaison(s).`+(a.capped?' Plafond de dérivation atteint : le résultat reste incomplet, mais les faits annoncés restent sûrs.':'');}
+
+// ---------- Démineur ----------
+function newMinesGame(){
+  resetCommon();const rows=clampInt(ui.rows.value,6,24,12),cols=clampInt(ui.cols.value,6,24,12),max=rows*cols-9;
+  const mines=clampInt(ui.hazard.value,1,Math.min(max,Math.floor(rows*cols*.35)),Math.max(1,Math.floor(rows*cols*.15)));
+  ui.rows.value=rows;ui.cols.value=cols;ui.hazard.value=mines;
+  game={type:'mines',rows,cols,mineTotal:mines,cells:Array(rows*cols).fill(null).map(()=>({mine:false,revealed:false,flag:false,adj:0})),placed:false,firstIndex:-1,status:'playing',moves:0,exploded:-1,lastDecision:null};
+  setReason('','Nouvelle grille','Le premier clic et ses voisines sont protégés. Le moteur ne connaît pas les mines cachées.');setSolver('En attente d’une première révélation.','Les drapeaux manuels restent visuels : ils ne sont jamais injectés dans les déductions du noyau.');setStatus('Prêt à jouer');log(`Nouvelle grille Démineur ${rows} × ${cols}, ${mines} mines.`);renderAll();
+}
+function placeMines(safeIndex){
+  const forbidden=new Set([safeIndex,...neighbors(safeIndex,game.rows,game.cols)]),pool=[];
+  for(let i=0;i<game.cells.length;i++)if(!forbidden.has(i))pool.push(i);
+  const count=Math.min(game.mineTotal,pool.length);game.mineTotal=count;
+  for(let k=0;k<count;k++){const j=k+randomInt(pool.length-k);[pool[k],pool[j]]=[pool[j],pool[k]];game.cells[pool[k]].mine=true;}
+  for(let i=0;i<game.cells.length;i++)game.cells[i].adj=neighbors(i,game.rows,game.cols).filter(n=>game.cells[n].mine).length;
+  game.placed=true;game.firstIndex=safeIndex;
+}
+function revealMineCell(i,fromSolver=false){
+  const c=game.cells[i];if(game.status!=='playing'||c.revealed||c.flag)return false;
+  if(!game.placed)placeMines(i);countAction();
+  if(c.mine){game.status='lost';game.exploded=i;for(const x of game.cells)if(x.mine)x.revealed=true;setStatus('Mine déclenchée','lost');
+    const d=fromSolver&&game.lastDecision&&game.lastDecision.target===i?game.lastDecision:null;
+    if(d?.forced){setReason('error','CERTITUDE ERRONÉE',`Le noyau avait prouvé cette case sûre à tort (ligne ${Math.floor(i/game.cols)+1}, colonne ${i%game.cols+1}). C'est un échec de validation.`);setSolver('Erreur de déduction détectée.','Il faut examiner les contraintes sources : le solveur a violé la sonorité.','bad');}
+    else if(d){setReason('error','ÉCHEC HEURISTIQUE',`Aucune case sûre n’était déduite. Le moteur a choisi (${Math.floor(i/game.cols)+1}, ${i%game.cols+1}) avec un score local de ${(d.risk*100).toFixed(1)}. Ce score n'est pas une probabilité exacte.`);setSolver('Perte sur un coup heuristique.','Aucune certitude logique n’avait été annoncée pour ce coup.','bad');}
+    else{setReason('error','Mine déclenchée',`La case (${Math.floor(i/game.cols)+1}, ${i%game.cols+1}) contenait une mine.`);setSolver('Partie terminée sur une mine.','Coup manuel.','bad');}
+    log(`${fromSolver?'IA':'Joueur'} : mine déclenchée en (${Math.floor(i/game.cols)+1}, ${i%game.cols+1}).`);return true;}
+  const stack=[i];while(stack.length){const x=stack.pop(),cell=game.cells[x];if(cell.revealed||cell.flag||cell.mine)continue;cell.revealed=true;if(cell.adj===0)for(const n of neighbors(x,game.rows,game.cols))if(!game.cells[n].revealed&&!game.cells[n].flag&&!game.cells[n].mine)stack.push(n);}
+  const opened=game.cells.filter(x=>x.revealed&&!x.mine).length;if(opened===game.cells.length-game.mineTotal){game.status='won';for(const x of game.cells)if(x.mine)x.flag=true;setStatus('Victoire','won');setReason('','Partie gagnée',`Toutes les cases sûres sont révélées en ${game.moves} actions.`);setSolver('Démineur résolu.','Le noyau a terminé sans énumération de configurations.');log('Victoire au Démineur.');}
+  return true;
+}
+function toggleMineFlag(i,fromSolver=false){const c=game.cells[i];if(game.status!=='playing'||c.revealed)return false;c.flag=!c.flag;countAction();if(fromSolver)log(`IA : drapeau posé en (${Math.floor(i/game.cols)+1}, ${i%game.cols+1}).`);return true;}
+function publicMinesObservation(){
+  // Projection stricte : le solveur ne reçoit que les révélations et les indices
+  // réellement visibles. Les champs mine/flag/exploded ne franchissent jamais
+  // cette frontière, même s'ils existent dans l'état interne du jeu.
+  return Object.freeze({rows:game.rows,cols:game.cols,mineTotal:game.mineTotal,
+    cells:Object.freeze(game.cells.map(c=>Object.freeze({revealed:!!c.revealed,clue:c.revealed?c.adj:null}))) });
+}
+function buildMinesProblem(observation=publicMinesObservation()){
+  const {rows,cols,mineTotal,cells}=observation,n=cells.length,initial=Array(n).fill(-1),constraints=[];
+  cells.forEach((c,i)=>{if(c.revealed)initial[i]=0;}); // Les drapeaux manuels ne contaminent pas le raisonnement.
+  const hidden=cells.map((c,i)=>!c.revealed?i:-1).filter(i=>i>=0);
+  constraints.push({vars:hidden,lo:mineTotal,hi:mineTotal,label:'Total de mines restantes'});
+  for(let i=0;i<n;i++){const c=cells[i];if(!c.revealed)continue;const vars=neighbors(i,rows,cols).filter(j=>!cells[j].revealed);constraints.push({vars,lo:c.clue,hi:c.clue,label:`Indice (${Math.floor(i/cols)+1},${i%cols+1})`});}
+  return {initial,constraints,core:new PolynomialInferenceCore(n,constraints,[],{maxDerived:96,maxAddsPerRound:24})};
+}
+function riskScores(problem,analysis){
+  const scores=Array(problem.initial.length).fill(null),sum=Array(scores.length).fill(0),count=Array(scores.length).fill(0);
+  for(const c of problem.constraints){let ones=0,vars=[];for(const v of c.vars){if(analysis.state[v]===1)ones++;else if(analysis.state[v]===-1)vars.push(v);}if(!vars.length)continue;const lo=Math.max(0,c.lo-ones),hi=Math.min(vars.length,c.hi-ones);const estimate=(lo+hi)/(2*vars.length);for(const v of vars){sum[v]+=estimate;count[v]++;}}
+  const fallback=game.mineTotal/Math.max(1,game.cells.filter(c=>!c.revealed).length);
+  scores.forEach((_,i)=>{if(analysis.state[i]===-1)scores[i]=count[i]?sum[i]/count[i]:fallback;});return scores;
+}
+function minesStep(){
+  if(game.status!=='playing')return {stop:true,why:'Partie déjà terminée.'};
+  // La génération protège toujours le premier clic et ses voisines. Cette règle
+  // est une certitude du moteur de jeu, même avant que les mines soient placées.
+  if(!game.placed){
+    const target=Math.floor(game.rows/2)*game.cols+Math.floor(game.cols/2);
+    if(game.cells[target].flag){game.cells[target].flag=false;log('IA : retrait du drapeau sur la première case garantie sûre.');}
+    game.lastDecision={target,action:'reveal',forced:true,risk:0,source:'first-click-rule'};
+    setReason('','Premier clic garanti sûr',`La case (${Math.floor(target/game.cols)+1},${target%game.cols+1}) et ses voisines sont protégées par la règle de génération. Cette ouverture est autorisée même en mode strict.`);
+    setSolver('Première case sûre par règle du jeu.','Aucune hypothèse : la génération interdit les mines sur cette case et ses voisines.');
+    revealMineCell(target,true);
+    if(game.status==='playing')setStatus('Première case révélée');
+    renderAll();return {stop:game.status!=='playing',why:game.status==='playing'?'':'Partie terminée.'};
+  }
+  const p=buildMinesProblem(),a=p.core.solve(p.initial);lastCore=a;
+  if(a.contradiction){setSolver('Incohérence dans les observations.',a.contradiction,'bad');setReason('error','Contradiction',a.contradiction);return {stop:true,why:'Solveur arrêté : observations incompatibles.'};}
+  const safe=a.state.findIndex((v,i)=>v===0&&!game.cells[i].revealed),mine=a.state.findIndex((v,i)=>v===1&&!game.cells[i].flag);
+  const risks=riskScores(p,a);let target=-1,action='',forced=false;
+  if(safe>=0){target=safe;action='reveal';forced=true;}
+  else if(mine>=0){target=mine;action='flag';forced=true;}
+  else{
+    if(!heuristicAllowed()){setReason('guess','Blocage logique',`Aucune case sûre ou mine certaine n'est déductible. Le mode strict s'arrête sans risquer de coup.`);setSolver('Point fixe atteint.','Le noyau commun a atteint son point fixe. Active les choix heuristiques pour continuer.','warn');return {stop:true,why:'Démineur bloqué en mode strict.'};}
+    const candidates=a.state.map((v,i)=>({v,i,r:risks[i]})).filter(x=>x.v===-1&&!game.cells[x.i].revealed).sort((x,y)=>x.r-y.r);
+    if(!candidates.length)return {stop:true,why:'Aucune case jouable ne reste.'};target=candidates[0].i;action='reveal';
+  }
+  const r=risks[target];game.lastDecision={target,action,forced,risk:r===null?0:r,rounds:a.rounds,updates:a.updates};
+  if(forced){setReason('',action==='reveal'?'Case sûre déduite':'Mine déduite',`Case (${Math.floor(target/game.cols)+1},${target%game.cols+1}) imposée par les contraintes. ${analysisMeta(a)}`);setSolver('Déduction certaine.',`Noyau commun ; ${analysisMeta(a)}`);}
+  else{setReason('guess','Choix heuristique',`Case (${Math.floor(target/game.cols)+1},${target%game.cols+1}) : score local ${((r||0)*100).toFixed(1)}. Ce score n'est pas une probabilité exacte.`);setSolver('Aucun coup sûr déduit : heuristique activée.','La décision peut perdre ; aucune certitude n’est inventée.','warn');}
+  if(action==='flag')toggleMineFlag(target,true);else{if(game.cells[target].flag){game.cells[target].flag=false;log(`IA : drapeau manuel retiré en (${Math.floor(target/game.cols)+1}, ${target%game.cols+1}) : cette case est prouvée sûre.`);}revealMineCell(target,true);}
+  if(game.status==='playing')setStatus(forced?'Déduction appliquée':'Coup heuristique');renderAll();return {stop:game.status!=='playing',why:game.status==='playing'?'':'Partie terminée.'};
+}
+
+// ---------- Wumpus : mêmes contraintes, priorités du script d'origine ----------
+function newWumpusGame(){
+  resetCommon();const rows=clampInt(ui.rows.value,6,18,8),cols=clampInt(ui.cols.value,6,18,8),max=rows*cols-3,pits=clampInt(ui.hazard.value,1,Math.min(max,Math.floor(rows*cols*.25)),Math.max(2,Math.floor(rows*cols*.10)));
+  ui.rows.value=rows;ui.cols.value=cols;ui.hazard.value=pits;
+  const cells=Array(rows*cols).fill(null).map(()=>({pit:false,wumpus:false,gold:false,seen:false,flag:false,percept:null}));
+  const pool=Array.from({length:rows*cols-1},(_,i)=>i+1),take=()=>pool.splice(randomInt(pool.length),1)[0];for(let k=0;k<pits;k++)cells[take()].pit=true;cells[take()].wumpus=true;cells[take()].gold=true;
+  game={type:'wumpus',rows,cols,pitTotal:pits,cells,wumpusAlive:true,wumpusCaught:false,status:'playing',moves:0,exploded:-1,goldIndex:cells.findIndex(c=>c.gold),
+    pitRisk:Array(rows*cols).fill(.25),wumpusRisk:Array(rows*cols).fill(1/16),pitModified:Array(rows*cols).fill(false),wumpusModified:Array(rows*cols).fill(false)};
+  game.pitRisk[0]=0;game.wumpusRisk[0]=0;observeWumpus(0);game.cells[0].seen=true;updateWumpusHeuristic(0,game.cells[0].percept,false);
+  startClock();setReason('','Entrée du monde','La case de départ est sûre. B = brise (puits voisin), S = odeur (Wumpus voisin).');setSolver('Premières perceptions enregistrées.','Les cases cachées restent inconnues du solveur.');setStatus('Exploration');log(`Nouveau monde Wumpus ${rows} × ${cols}, ${pits} puits, 1 Wumpus.`);renderAll();
+}
+function observeWumpus(i){const c=game.cells[i],adj=neighbors(i,game.rows,game.cols,DIR4);c.percept={breeze:adj.some(j=>game.cells[j].pit),stench:game.wumpusAlive&&adj.some(j=>game.cells[j].wumpus)};}
+function updateWumpusHeuristic(zone,percept,caught=false){
+  // Transcription des priors et mises à jour de Dev_wumpus.py.
+  const degree=i=>Math.max(1,neighbors(i,game.rows,game.cols,DIR4).length),remaining=i=>!game.cells[i].seen;
+  const addCue=(targets,scores,modified)=>{for(const i of targets){if(!remaining(i))continue;const contribution=1/degree(i);if(!modified[i]){scores[i]=contribution;modified[i]=true;}else scores[i]+=contribution;}};
+  if(percept?.breeze)addCue(neighbors(zone,game.rows,game.cols,DIR4),game.pitRisk,game.pitModified);
+  if(percept?.stench&&!game.wumpusCaught&&!caught)addCue(neighbors(zone,game.rows,game.cols,DIR4),game.wumpusRisk,game.wumpusModified);
+  if(caught)for(let i=0;i<game.cells.length;i++)if(remaining(i)){game.wumpusRisk[i]=0;game.wumpusModified[i]=true;}
+  for(const i of neighbors(zone,game.rows,game.cols,DIR4)){
+    if(!remaining(i))continue;const deg=degree(i),unknownAround=neighbors(i,game.rows,game.cols,DIR4).filter(remaining).length;
+    if(game.pitRisk[i]!==0){const possible=game.pitRisk[i]+unknownAround/deg-(game.pitModified[i]?0:.25);if(possible<1){game.pitRisk[i]=0;game.pitModified[i]=true;}}
+    if(game.wumpusRisk[i]!==0){const possible=game.wumpusRisk[i]+unknownAround/deg-(game.wumpusModified[i]?0:1/16);if(possible<1){game.wumpusRisk[i]=0;game.wumpusModified[i]=true;}}
+  }
+}
+function probeWumpus(i,fromSolver=false){
+  const c=game.cells[i];if(game.status!=='playing'||c.seen||(c.flag&&!fromSolver))return false;if(fromSolver&&c.flag){c.flag=false;log(`IA : drapeau retiré en case ${i+1} avant une sonde déduite/choisie.`);}countAction();c.seen=true;
+  if(c.pit){game.status='lost';game.exploded=i;setStatus('Puits déclenché','lost');setReason('error','Puits déclenché',`La case (${Math.floor(i/game.cols)+1},${i%game.cols+1}) contenait un puits.`);setSolver('Exploration terminée sur un puits.','Le coup était heuristique ou manuel ; une certitude correcte ne doit jamais provoquer cette perte.','bad');log(`${fromSolver?'IA':'Joueur'} : puits déclenché en (${Math.floor(i/game.cols)+1}, ${i%game.cols+1}).`);return true;}
+  if(c.wumpus){game.wumpusAlive=false;game.wumpusCaught=true;c.percept={breeze:neighbors(i,game.rows,game.cols,DIR4).some(j=>game.cells[j].pit),stench:false};updateWumpusHeuristic(i,c.percept,true);setReason('','Wumpus capturé','Le Wumpus est neutralisé. Les contraintes d’odeur deviennent inactives.');log(`${fromSolver?'IA':'Joueur'} : Wumpus capturé en (${Math.floor(i/game.cols)+1}, ${i%game.cols+1}).`);}
+  else{observeWumpus(i);updateWumpusHeuristic(i,c.percept,false);if(c.gold){game.status='won';setStatus('Or retrouvé','won');setReason('','Victoire','Le trésor a été trouvé.');log('Victoire : or retrouvé.');return true;}}
+  if(game.wumpusCaught)for(const x of game.cells)if(x.percept)x.percept.stench=false;
+  if(game.status==='playing')setStatus(game.wumpusCaught?'Wumpus neutralisé':'Exploration');return true;
+}
+function publicWumpusObservation(){
+  // Le modèle ne voit ni pit, ni wumpus, ni gold. Il reçoit uniquement les cases
+  // visitées et leurs perceptions B/S, plus l'événement public « Wumpus capturé ».
+  return Object.freeze({rows:game.rows,cols:game.cols,wumpusAlive:!!game.wumpusAlive,
+    cells:Object.freeze(game.cells.map(c=>Object.freeze({seen:!!c.seen,percept:c.seen&&c.percept?Object.freeze({breeze:!!c.percept.breeze,stench:!!c.percept.stench}):null}))) });
+}
+function buildWumpusProblem(observation=publicWumpusObservation()){
+  const {rows,cols,wumpusAlive,cells}=observation,n=cells.length,total=2*n,initial=Array(total).fill(-1),constraints=[],pit=i=>i,wum=i=>n+i;
+  for(let i=0;i<n;i++)if(cells[i].seen){initial[pit(i)]=0;initial[wum(i)]=0;}
+  if(!wumpusAlive)for(let i=0;i<n;i++)initial[wum(i)]=0;
+  // Les drapeaux et les dangers cachés sont absents de l'observation.
+  for(let i=0;i<n;i++){
+    const adj=neighbors(i,rows,cols,DIR4);constraints.push({vars:[pit(i),wum(i)],lo:0,hi:1,label:`Exclusion des dangers en ${i+1}`});
+    const percept=cells[i].percept;if(!cells[i].seen||!percept)continue;const unseen=adj.filter(j=>!cells[j].seen);
+    constraints.push({vars:unseen.map(pit),lo:percept.breeze?1:0,hi:percept.breeze?unseen.length:0,label:`Brise en ${i+1}`});
+    if(wumpusAlive)constraints.push({vars:unseen.map(wum),lo:percept.stench?1:0,hi:percept.stench?unseen.length:0,label:`Odeur en ${i+1}`});
+  }
+  const unseenW=range(n).filter(i=>!cells[i].seen).map(wum);constraints.push({vars:unseenW,lo:wumpusAlive?1:0,hi:wumpusAlive?1:0,label:'Il existe exactement un Wumpus'});
+  const core=new PolynomialInferenceCore(total,constraints,[],{maxDerived:96,maxAddsPerRound:24});return {n,initial,constraints,core,pit,wum};
+}
+function wumpusStep(){
+  if(game.status!=='playing')return {stop:true,why:'Partie déjà terminée.'};const p=buildWumpusProblem(),a=p.core.solve(p.initial);lastCore=a;
+  if(a.contradiction){setSolver('Incohérence dans les perceptions.',a.contradiction,'bad');setReason('error','Contradiction',a.contradiction);return {stop:true,why:'Wumpus : arrêt sur incohérence.'};}
+  const n=game.cells.length;let target=-1,forced=false,reason='';
+  const certainW=range(n).find(i=>a.state[p.wum(i)]===1&&!game.cells[i].seen);
+  const certainSafe=range(n).find(i=>a.state[p.pit(i)]===0&&a.state[p.wum(i)]===0&&!game.cells[i].seen);
+  const certainPit=range(n).find(i=>a.state[p.pit(i)]===1&&!game.cells[i].flag);
+  if(certainW!==undefined){target=certainW;forced=true;reason='Position du Wumpus imposée par les perceptions.';}
+  else if(certainSafe!==undefined){target=certainSafe;forced=true;reason='Absence de puits et de Wumpus démontrée.';}
+  else if(certainPit!==undefined&&!game.cells[certainPit].flag){game.cells[certainPit].flag=true;countAction();setReason('','Puits déduit',`Drapeau posé en (${Math.floor(certainPit/game.cols)+1}, ${certainPit%game.cols+1}) : puits imposé par les contraintes.`);setSolver('Puits identifié.',analysisMeta(a));renderAll();return {stop:false};}
+  else{
+    if(!heuristicAllowed()){setReason('guess','Blocage logique','Aucune case sûre ou position du Wumpus n’est démontrée. Le mode strict s’arrête.');setSolver('Point fixe atteint.',analysisMeta(a),'warn');return {stop:true,why:'Wumpus bloqué en mode strict.'};}
+    let best=Infinity;for(let i=0;i<n;i++)if(!game.cells[i].seen&&a.state[p.pit(i)]!==1&&a.state[p.wum(i)]!==1){
+      const pitRisk=a.state[p.pit(i)]===0?0:game.pitRisk[i],wRisk=game.wumpusCaught||a.state[p.wum(i)]===0?0:game.wumpusRisk[i];const risk=Math.max(pitRisk,wRisk);if(risk<best){best=risk;target=i;}}
+    if(target<0)return {stop:true,why:'Aucune case à sonder.'};reason=`Case (${Math.floor(target/game.cols)+1},${target%game.cols+1}) choisie par le score historique du Wumpus.`;
+  }
+  if(forced){setReason('',reason.includes('Wumpus')?'Wumpus localisé':'Case sans danger déduite',reason);setSolver('Déduction certaine.',analysisMeta(a));}
+  else{setReason('guess','Choix heuristique',`${reason} Les scores 1/4 et 1/16 du script Wumpus sont des priorités, pas des probabilités.`);setSolver('Exploration heuristique.','Le moteur n’a pas annoncé de certitude pour ce coup.','warn');}
+  probeWumpus(target,true);renderAll();return {stop:game.status!=='playing',why:game.status==='playing'?'':'Exploration terminée.'};
+}
+
+// ---------- Sudoku paramétrique : one-hot + unités all-different ----------
+function sudokuBoxDims(n){let br=Math.floor(Math.sqrt(n));while(n%br!==0)br--;return {boxRows:br,boxCols:n/br};}
+function sudokuSymbols(n){return SYMBOLS.slice(0,n).split('');}
+function generateSudokuSolution(n,boxRows,boxCols){
+  // Construction directe O(n²) : permutations de bandes, lignes, piles,
+  // colonnes et symboles appliquées à un motif Sudoku valide.
+  const bandOrder=shuffle(range(n/boxRows)),rowOrder=[];
+  for(const band of bandOrder){const local=shuffle(range(boxRows));for(const r of local)rowOrder.push(band*boxRows+r);}
+  const stackOrder=shuffle(range(n/boxCols)),colOrder=[];
+  for(const stack of stackOrder){const local=shuffle(range(boxCols));for(const c of local)colOrder.push(stack*boxCols+c);}
+  const digits=shuffle(range(n));
+  const solution=new Array(n*n);
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++){
+    const rr=rowOrder[r],cc=colOrder[c];
+    const pattern=(boxCols*(rr%boxRows)+Math.floor(rr/boxRows)+cc)%n;
+    solution[r*n+c]=digits[pattern]+1;
+  }
+  return solution;
+}
+const SUDOKU_GIVEN_RATIOS={veryEasy:.68,easy:.58,normal:.48,hard:.39,veryHard:.32,legendary:.26};
+function generatePuzzleForSize(n,boxRows,boxCols,difficulty){
+  const solution=generateSudokuSolution(n,boxRows,boxCols);
+  const ratio=SUDOKU_GIVEN_RATIOS[difficulty]??SUDOKU_GIVEN_RATIOS.normal;
+  const total=n*n,minimum=Math.min(total,2*n),givenCount=Math.max(minimum,Math.round(total*ratio));
+  const indices=shuffle(range(total)),givenSet=new Set(indices.slice(0,givenCount));
+  const values=solution.map((digit,index)=>givenSet.has(index)?digit:0);
+  return {values,givenCount,emptyCount:total-givenCount,difficulty};
+}
+function buildSudokuProblem(values,n,boxRows,boxCols){
+  const cells=n*n,vars=cells*n,initial=Array(vars).fill(-1),constraints=[],allDifferent=[];
+  const varOf=(cell,digit)=>cell*n+(digit-1);
+  for(let cell=0;cell<cells;cell++)if(values[cell])for(let d=1;d<=n;d++)initial[varOf(cell,d)]=d===values[cell]?1:0;
+  // Une contrainte exactement-un par case. Les lignes, colonnes et blocs
+  // sont traités par all-different : inutile de dupliquer n contraintes par unité.
+  for(let cell=0;cell<cells;cell++)constraints.push({vars:range(n).map(d=>varOf(cell,d+1)),lo:1,hi:1,label:`Une valeur par case ${cell+1}`});
+  const boxGroups=[];
+  for(let br=0;br<n;br+=boxRows)for(let bc=0;bc<n;bc+=boxCols){const group=[];for(let r=0;r<boxRows;r++)for(let c=0;c<boxCols;c++)group.push((br+r)*n+bc+c);boxGroups.push(group);}
+  const groups=[];for(let r=0;r<n;r++)groups.push(range(n).map(c=>r*n+c));for(let c=0;c<n;c++)groups.push(range(n).map(r=>r*n+c));groups.push(...boxGroups);
+  let unitNo=0;for(const group of groups)allDifferent.push({cells:group,values:range(n).map(v=>v+1),varOf,label:`Unité Sudoku ${++unitNo}`});
+  return {n,initial,core:new PolynomialInferenceCore(vars,constraints,allDifferent),varOf,boxRows,boxCols};
+}
+function analyzeSudoku(){const key=game.values.join(',');if(game.analysis&&game.problem&&game.analysisKey===key)return {p:game.problem,a:game.analysis};const p=buildSudokuProblem(game.values,game.n,game.boxRows,game.boxCols),a=p.core.solve(p.initial);lastCore=a;game.analysis=a;game.problem=p;game.analysisKey=key;return {p,a};}
+function newSudokuGame(){
+  resetCommon();
+  const n=Number(ui.sudokuSize.value),{boxRows,boxCols}=sudokuBoxDims(n),difficulty=ui.sudokuDifficulty.value;
+  const generated=generatePuzzleForSize(n,boxRows,boxCols,difficulty),values=generated.values,givens=values.map(v=>v!==0);
+  game={type:'sudoku',n,rows:n,cols:n,boxRows,boxCols,values,givens,moves:0,status:'playing',analysis:null,problem:null,analysisKey:null,difficulty};
+  setReason('','Sudoku aléatoire généré',`Grille ${n} × ${n}, difficulté ${({veryEasy:'très facile',easy:'facile',normal:'normale',hard:'difficile',veryHard:'très difficile',legendary:'légendaire'})[difficulty]}. ${generated.givenCount} indices et ${generated.emptyCount} cases vides. La génération est directe ; l'analyse du noyau est différée jusqu'à la sélection d'une case ou au premier coup automatique.`);
+  setSolver('Grille prête.','Génération O(n²), sans boucle de résolution ni restauration répétée d’indices. Analyse à la demande.');
+  setStatus('À résoudre');
+  log(`Sudoku aléatoire ${n} × ${n}, difficulté ${difficulty}, ${generated.givenCount} indices, ${generated.emptyCount} cases vides.`);
+  renderAll();
+}
+function sudokuCandidates(analysis,p,cell){const out=[];for(let d=1;d<=game.n;d++)if(analysis.state[p.varOf(cell,d)]!==0)out.push(d);return out;}
+function checkSudokuComplete(){const n=game.n;if(game.values.some(v=>!v))return false;const expected=new Set(range(n).map(v=>v+1));const test=groups=>groups.every(group=>new Set(group.map(i=>game.values[i])).size===n&&group.every(i=>expected.has(game.values[i])));const groups=[];for(let r=0;r<n;r++)groups.push(range(n).map(c=>r*n+c));for(let c=0;c<n;c++)groups.push(range(n).map(r=>r*n+c));for(let br=0;br<n;br+=game.boxRows)for(let bc=0;bc<n;bc+=game.boxCols){const g=[];for(let r=0;r<game.boxRows;r++)for(let c=0;c<game.boxCols;c++)g.push((br+r)*n+bc+c);groups.push(g);}return test(groups);}
+function setSudokuValue(cell,digit,fromSolver=false,forcedMove=true){
+  if(game.status!=='playing'||game.givens[cell])return false;const {p,a}=analyzeSudoku();if(a.contradiction){setSolver('Grille incohérente.',a.contradiction,'bad');return false;}
+  if(digit!==0&&a.state[p.varOf(cell,digit)]===0){setReason('error','Placement impossible',`Le symbole ${SYMBOLS[digit-1]} est éliminé par les contraintes de ligne, colonne ou bloc.`);setSolver('Placement refusé : candidat impossible.','Ce symbole est déjà exclu par le noyau commun.','bad');return false;}
+  const previous=game.values[cell];game.values[cell]=digit;countAction();
+  const after=analyzeSudoku();if(after.a.contradiction){game.values[cell]=previous;analyzeSudoku();setReason('error','Choix incompatible','Ce placement rend la grille incohérente au regard des contraintes propagées ; il a été annulé.');setSolver('Placement annulé.','Le noyau a détecté une contradiction immédiate.','bad');return false;}
+  if(fromSolver)log(`IA ${forcedMove?'(déduction)':'(heuristique)'} : ${SYMBOLS[digit-1]} en ligne ${Math.floor(cell/game.n)+1}, colonne ${cell%game.n+1}.`);else log(digit?`Joueur : ${SYMBOLS[digit-1]} en ligne ${Math.floor(cell/game.n)+1}, colonne ${cell%game.n+1}.`:'Joueur : valeur effacée.');
+  if(checkSudokuComplete()){game.status='won';setStatus('Sudoku résolu','won');setReason('','Grille complétée',`Sudoku ${game.n} × ${game.n} terminé en ${game.moves} actions.`);setSolver('Sudoku résolu.','Toutes les lignes, colonnes et tous les blocs sont valides.');log('Sudoku complété.');}
+  else if(fromSolver&&forcedMove){setReason('','Chiffre forcé',`Le symbole ${SYMBOLS[digit-1]} en (${Math.floor(cell/game.n)+1},${cell%game.n+1}) est imposé par le noyau commun.`);setSolver('Placement logiquement forcé.',analysisMeta(after.a));}
+  else if(fromSolver){setReason('guess','Choix heuristique',`Le moteur a tenté ${SYMBOLS[digit-1]} en (${Math.floor(cell/game.n)+1},${cell%game.n+1}) après un point fixe. Le choix passe la propagation locale, mais n'est pas une preuve.`);setSolver('Placement heuristique appliqué.',`${analysisMeta(after.a)} Aucune branche ni retour arrière n'est exploré.`,'warn');}
+  return true;
+}
+function sudokuPeers(cell,n,boxRows,boxCols){const r=Math.floor(cell/n),c=cell%n,out=new Set();for(let x=0;x<n;x++){out.add(r*n+x);out.add(x*n+c);}const br=Math.floor(r/boxRows)*boxRows,bc=Math.floor(c/boxCols)*boxCols;for(let y=0;y<boxRows;y++)for(let x=0;x<boxCols;x++)out.add((br+y)*n+bc+x);out.delete(cell);return [...out];}
+function sudokuStep(){
+  if(game.status!=='playing')return {stop:true,why:'Sudoku déjà terminé.'};const {p,a}=analyzeSudoku();if(a.contradiction){setSolver('Grille incohérente.',a.contradiction,'bad');setReason('error','Contradiction',a.contradiction);return {stop:true,why:'Sudoku : contradiction détectée.'};}
+  const forced=[];for(let cell=0;cell<game.n*game.n;cell++)if(!game.values[cell]){const ds=[];for(let d=1;d<=game.n;d++)if(a.state[p.varOf(cell,d)]===1)ds.push(d);if(ds.length===1)forced.push({cell,d:ds[0],count:sudokuCandidates(a,p,cell).length});}
+  if(forced.length){forced.sort((a,b)=>a.count-b.count||a.cell-b.cell);const choice=forced[0];setSudokuValue(choice.cell,choice.d,true,true);renderAll();return {stop:game.status!=='playing',why:game.status==='playing'?'':'Sudoku terminé.'};}
+  const empty=game.values.filter(v=>!v).length;
+  if(!heuristicAllowed()){setReason('guess','Blocage logique',`Aucun symbole n'est actuellement forcé. Il reste ${empty} case(s) vide(s). Le mode strict s'arrête au point fixe.`);setSolver('Point fixe atteint : aucune déduction certaine supplémentaire.',`Propagation polynomiale épuisée. ${analysisMeta(a)}`,'warn');return {stop:true,why:'Sudoku bloqué en mode strict.'};}
+  // MRV : on choisit une seule case de domaine minimal, puis on teste au plus
+  // n symboles pour cette case. Cela évite de relancer le noyau sur O(n³)
+  // couples case/symbole à chaque pas automatique.
+  let selected=null;
+  for(let cell=0;cell<game.n*game.n;cell++)if(!game.values[cell]){
+    const ds=sudokuCandidates(a,p,cell);if(!ds.length)continue;
+    const peers=sudokuPeers(cell,game.n,game.boxRows,game.boxCols);
+    const impact=ds.reduce((sum,d)=>sum+peers.filter(j=>!game.values[j]&&sudokuCandidates(a,p,j).includes(d)).length,0);
+    const candidate={cell,ds,domain:ds.length,impact};
+    if(!selected||candidate.domain<selected.domain||(candidate.domain===selected.domain&&candidate.impact<selected.impact))selected=candidate;
+  }
+  if(selected){
+    const ordered=selected.ds.slice().sort((x,y)=>{
+      const peers=sudokuPeers(selected.cell,game.n,game.boxRows,game.boxCols);
+      const ix=peers.filter(j=>!game.values[j]&&sudokuCandidates(a,p,j).includes(x)).length;
+      const iy=peers.filter(j=>!game.values[j]&&sudokuCandidates(a,p,j).includes(y)).length;
+      return ix-iy||x-y;
+    });
+    for(const digit of ordered){
+      const trial=game.values.slice();trial[selected.cell]=digit;
+      const tp=buildSudokuProblem(trial,game.n,game.boxRows,game.boxCols),ta=tp.core.solve(tp.initial);
+      if(ta.contradiction)continue;
+      const ok=setSudokuValue(selected.cell,digit,true,false);renderAll();
+      return {stop:!ok||game.status!=='playing',why:!ok?'Choix heuristique refusé.':game.status==='playing'?'':'Sudoku terminé.'};
+    }
+  }
+  setReason('guess','Aucun essai local cohérent',`Aucun candidat testé n'a permis de conserver la cohérence après propagation. Le noyau s'arrête sans retour arrière.`);setSolver('Blocage après essais locaux.',analysisMeta(a),'warn');return {stop:true,why:'Sudoku bloqué : aucun candidat ne passe la propagation locale.'};
+}
+
+// ---------- Coloration du graphe de la reine : plateau carré, noyau commun ----------
+// Un sommet = une case. Deux sommets sont adjacents si une reine peut aller de
+// l'un à l'autre en un coup (même ligne, colonne ou diagonale).
+// Pour n premier avec 6, color(r,c)=(r+2c) mod n fournit une coloration valide :
+// les différences sur lignes, colonnes et diagonales sont respectivement 2d, d,
+// 3d ou d, jamais nulles modulo n pour 0<d<n.
+function queenColorCss(color,colorCount){return `hsl(${Math.round(color*360/Math.max(1,colorCount))},68%,66%)`;}
+function queenColorLabel(color){return `Couleur ${color+1}`;}
+function queenLines(n){
+  const lines=[];
+  for(let r=0;r<n;r++)lines.push(range(n).map(c=>r*n+c));
+  for(let c=0;c<n;c++)lines.push(range(n).map(r=>r*n+c));
+  for(let diff=-(n-2);diff<=n-2;diff++){const line=[];for(let r=0;r<n;r++){const c=r-diff;if(c>=0&&c<n)line.push(r*n+c);}if(line.length>1)lines.push(line);}
+  for(let sum=1;sum<=2*n-3;sum++){const line=[];for(let r=0;r<n;r++){const c=sum-r;if(c>=0&&c<n)line.push(r*n+c);}if(line.length>1)lines.push(line);}
+  return lines;
+}
+function queenAttacks(a,b,n){if(a===b)return false;const ar=Math.floor(a/n),ac=a%n,br=Math.floor(b/n),bc=b%n;return ar===br||ac===bc||Math.abs(ar-br)===Math.abs(ac-bc);}
+function queenPeers(cell,n){const out=[];for(let i=0;i<n*n;i++)if(queenAttacks(cell,i,n))out.push(i);return out;}
+function queenColorUpperBound(n){return Math.max(1,4*n-3);}
+function newQueenGame(){
+  resetCommon();const n=clampInt(ui.queenSize.value,1,40,7),maxColors=queenColorUpperBound(n);
+  ui.queenSize.value=String(n);ui.queenColorCount.min=String(n);ui.queenColorCount.max=String(maxColors);
+  const colorCount=clampInt(ui.queenColorCount.value,n,maxColors,n);ui.queenColorCount.value=String(colorCount);
+  const colors=Array(n*n).fill(-1),givens=Array(n*n).fill(false);
+  game={type:'queen',n,rows:n,cols:n,colorCount,colors,givens,moves:0,status:'playing',analysis:null,problem:null,analysisKey:null};
+  setReason('','Échiquier vierge',`${n} × ${n} cases, ${colorCount} couleurs disponibles. Aucune coloration de référence n'est créée ni stockée.`);
+  setSolver('Échiquier prêt.','Le solveur ne reçoit que les couleurs déjà posées. Les coups automatiques sont testés par le noyau commun.');
+  setStatus('À colorier');log(`Nouveau graphe de la reine : ${n} × ${n}, ${colorCount} couleurs, aucune couleur initiale.`);renderAll();
+}
+function buildQueenProblem(colorAssignments=game.colors,n=game.n,colorCount=game.colorCount){
+  const cells=n*n,vars=cells*colorCount,initial=Array(vars).fill(-1),constraints=[],allDifferent=[],varOf=(cell,color)=>cell*colorCount+color,lines=queenLines(n);
+  // Entrée publique uniquement : positions des couleurs déjà choisies par le joueur/les étapes précédentes.
+  for(let cell=0;cell<cells;cell++){
+    const selected=colorAssignments[cell];
+    if(selected>=0)for(let color=0;color<colorCount;color++)initial[varOf(cell,color)]=color===selected?1:0;
+    constraints.push({vars:range(colorCount).map(color=>varOf(cell,color)),lo:1,hi:1,label:`Une couleur pour la case ${cell+1}`});
+  }
+  let lineNo=0;for(const line of lines)allDifferent.push({cells:line,values:range(colorCount),varOf,label:`Ligne d'attaque de reine ${++lineNo}`});
+  const core=new PolynomialInferenceCore(vars,constraints,allDifferent);
+  return {n,colorCount,initial,core,varOf,lines};
+}
+function analyzeQueen(){const key=queenKey();if(game.analysis&&game.problem&&game.analysisKey===key)return {p:game.problem,a:game.analysis};const p=buildQueenProblem(game.colors),a=p.core.solve(p.initial);lastCore=a;game.analysis=a;game.problem=p;game.analysisKey=key;return {p,a};}
+function queenCandidates(a,p,cell){return range(p.colorCount).filter(color=>a.state[p.varOf(cell,color)]!==0);}
+function queenComplete(){if(game.colors.some(c=>c<0||c>=game.colorCount))return false;for(const line of queenLines(game.n)){const values=line.map(cell=>game.colors[cell]);if(new Set(values).size!==values.length)return false;}return true;}
+function queenKey(colors=game.colors){return `${game.n}:${game.colorCount}:${colors.join(',')}`;}
+function setQueenColor(cell,color,fromSolver=false,forcedMove=true,validated=null){
+  if(game.status!=='playing'||game.givens[cell])return false;
+  const {p,a}=analyzeQueen();if(a.contradiction){setSolver('Coloration incohérente.',a.contradiction,'bad');return false;}
+  if(color>=0&&(color>=game.colorCount||a.state[p.varOf(cell,color)]===0)){setReason('error','Couleur impossible',`${queenColorLabel(color)} est incompatible avec une case de la ligne, de la colonne ou d'une diagonale d'attaque.`);setSolver('Coloration refusée.','Le noyau a éliminé ce candidat avant l’affectation.','bad');return false;}
+  const previous=game.colors[cell];game.colors[cell]=color;countAction();
+  let after;
+  if(validated){game.problem=validated.p;game.analysis=validated.a;game.analysisKey=queenKey();after={p:validated.p,a:validated.a};}
+  else{game.analysis=null;game.problem=null;game.analysisKey=null;after=analyzeQueen();}
+  if(after.a.contradiction){game.colors[cell]=previous;game.analysis=null;game.problem=null;game.analysisKey=null;analyzeQueen();setReason('error','Conflit de coloration','Cette couleur crée un conflit avec une case attaquable. La modification a été annulée.');setSolver('Affectation annulée.','Le noyau a détecté une contradiction.','bad');return false;}
+  if(color<0)log(`${fromSolver?'IA':'Joueur'} : case ${cell+1} effacée.`);else log(`${fromSolver?'IA':'Joueur'} ${forcedMove?'(déduction)':'(heuristique)'} : ${queenColorLabel(color)} en (${Math.floor(cell/game.n)+1},${cell%game.n+1}).`);
+  if(queenComplete()){game.status='won';setStatus('Coloration valide','won');setReason('','Graphe de la reine colorié',`Les ${game.n*game.n} cases sont colorées. Aucune reine ne peut attaquer une case de même couleur.`);setSolver('Coloration résolue.',analysisMeta(after.a));log('Coloration du graphe de la reine complète et vérifiée.');}
+  else if(fromSolver&&forcedMove){setReason('','Couleur forcée',`${queenColorLabel(color)} est imposée par les contraintes de la case (${Math.floor(cell/game.n)+1},${cell%game.n+1}).`);setSolver('Déduction logiquement forcée.',analysisMeta(after.a));}
+  else if(fromSolver){setReason('guess','Choix heuristique',`${queenColorLabel(color)} a été choisi parmi plusieurs candidats. Le candidat a été testé en reconstruisant le problème et en appelant le noyau commun ; cela ne prouve pas qu'une complétion globale existe.`);setSolver('Choix heuristique vérifié localement.',`${analysisMeta(after.a)} Aucun retour arrière ni solution cachée.`,'warn');}
+  return true;
+}
+function queenStep(){
+  if(game.status!=='playing')return {stop:true,why:'Coloration déjà terminée.'};
+  const {p,a}=analyzeQueen();if(a.contradiction){setSolver('Coloration incohérente.',a.contradiction,'bad');setReason('error','Contradiction',a.contradiction);return {stop:true,why:'Graphe de la reine : contradiction détectée.'};}
+  const forced=[];for(let cell=0;cell<game.n*game.n;cell++)if(game.colors[cell]<0){const certain=range(game.colorCount).filter(color=>a.state[p.varOf(cell,color)]===1);if(certain.length===1)forced.push({cell,color:certain[0],domain:queenCandidates(a,p,cell).length,degree:queenPeers(cell,game.n).length});}
+  if(forced.length){forced.sort((x,y)=>x.domain-y.domain||y.degree-x.degree||x.cell-y.cell);const x=forced[0];setQueenColor(x.cell,x.color,true,true);renderAll();return {stop:game.status!=='playing',why:game.status==='playing'?'':'Coloration terminée.'};}
+  if(!heuristicAllowed()){const left=game.colors.filter(c=>c<0).length;setReason('guess','Blocage logique',`Aucune couleur n'est imposée. Il reste ${left} case(s) non coloriée(s). Le mode strict s'arrête au point fixe.`);setSolver('Point fixe atteint.',analysisMeta(a),'warn');return {stop:true,why:'Graphe de la reine bloqué en mode strict.'};}
+
+  // Heuristique générique : MRV pour la case, least-constraining value pour la couleur.
+  // Chaque proposition est validée par une NOUVELLE instance du même noyau ; aucune
+  // formule de coloration, solution témoin ou information cachée n'est consultée.
+  const blank=[];
+  for(let cell=0;cell<game.n*game.n;cell++)if(game.colors[cell]<0){
+    const domain=queenCandidates(a,p,cell);if(!domain.length){setReason('error','Aucun candidat',`La case ${cell+1} n'a plus de couleur disponible.`);setSolver('Contradiction de domaine.',"Le noyau n'a pas de coloration cohérente dans l'état courant.",'bad');return {stop:true,why:'Aucun candidat de couleur.'};}
+    blank.push({cell,domain,degree:queenPeers(cell,game.n).filter(peer=>game.colors[peer]<0).length});
+  }
+  if(!blank.length)return {stop:true,why:'Toutes les cases sont coloriées.'};
+  blank.sort((x,y)=>x.domain.length-y.domain.length||y.degree-x.degree||x.cell-y.cell);
+  const chosen=blank[0],peers=queenPeers(chosen.cell,game.n);
+  const ordered=chosen.domain.map(color=>({color,impact:peers.filter(peer=>game.colors[peer]<0&&queenCandidates(a,p,peer).includes(color)).length})).sort((x,y)=>x.impact-y.impact||x.color-y.color);
+  for(const candidate of ordered){
+    const trialColors=game.colors.slice();trialColors[chosen.cell]=candidate.color;
+    const trialProblem=buildQueenProblem(trialColors,game.n,game.colorCount);
+    const trialAnalysis=trialProblem.core.solve(trialProblem.initial);
+    if(trialAnalysis.contradiction)continue;
+    if(setQueenColor(chosen.cell,candidate.color,true,false,{p:trialProblem,a:trialAnalysis})){
+      setReason('guess','Choix heuristique testé',`${queenColorLabel(candidate.color)} en (${Math.floor(chosen.cell/game.n)+1},${chosen.cell%game.n+1}) : l'affectation a été testée par PolynomialInferenceCore et ne produit pas de contradiction locale. Ce n'est pas une preuve de complétion globale.`);
+      setSolver('Choix heuristique validé par le noyau.',`${analysisMeta(game.analysis)} Le solveur n'a reçu que les couleurs visibles ; aucun retour arrière.`,'warn');
+      renderAll();return {stop:game.status!=='playing',why:game.status==='playing'?'':'Coloration terminée.'};
+    }
+  }
+  setReason('guess','Aucun candidat conservant la cohérence',`Aucune couleur de la case (${Math.floor(chosen.cell/game.n)+1},${chosen.cell%game.n+1}) ne passe le test du noyau commun. Le solveur s'arrête plutôt que de consulter une solution cachée ou de revenir en arrière.`);
+  setSolver('Blocage après essais locaux.',analysisMeta(a),'warn');return {stop:true,why:'Graphe de la reine bloqué : aucun candidat local cohérent.'};
+}
+
+// ---------- Interface commune ----------
+function gameConfigUI(){
+  const isSudoku=activeGame==='sudoku',isW=activeGame==='wumpus',isQueen=activeGame==='queen',isM=activeGame==='mines';
+  ui.gridConfig.classList.toggle('hidden',!(isM||isW));ui.sudokuConfig.classList.toggle('hidden',!isSudoku);ui.queenConfig.classList.toggle('hidden',!isQueen);
+  ui.hazardLabel.textContent=isW?'Nombre de puits':'Nombre de mines';ui.presetRow.classList.toggle('hidden',!isM);
+  if(isM){ui.title.textContent='Démineur';ui.subtitle.textContent='Jouez à la main ou observez le moteur apprendre à déduire.';ui.hint.textContent='Premier clic et ses voisines protégés. Clic gauche : révéler · clic droit : drapeau.';ui.autoHint.textContent='Le même noyau généraliste propage les cardinalités locales et globales, puis réinjecte les différences de contraintes incluses. Le premier clic automatique est toujours autorisé : sa sécurité est garantie par la règle de génération. Les drapeaux restent visuels.';ui.footerNote.textContent='Démineur : variables binaires mine/non-mine, cardinalités locales et total global. Le noyau commun dérive les différences B\\A lorsque A⊂B, avec un plafond explicite de contraintes dérivées. Les drapeaux manuels sont ignorés par le raisonnement ; aucun dénombrement de configurations.';}
+  if(isW){ui.title.textContent='Wumpus';ui.subtitle.textContent='Explorez un monde à partir des perceptions de brise et d’odeur.';ui.hint.textContent='Sondez les cases. B = brise (puits voisin), S = odeur (Wumpus voisin). Clic droit : marquer un puits supposé.';ui.autoHint.textContent='Les contraintes prouvent les cases sûres ou la position du Wumpus. Sinon, les priorités du script d’origine guident l’exploration. Les drapeaux manuels ne sont pas des preuves.';ui.footerNote.textContent='Wumpus : le noyau commun traite les contraintes sur puits et Wumpus. Les priorités d’exploration reprennent les priors 1/4 et 1/16 et les mises à jour 1/degré de Dev_wumpus.py.';}
+  if(isSudoku){ui.title.textContent=`Sudoku ${game?.n||ui.sudokuSize.value} × ${game?.n||ui.sudokuSize.value}`;ui.subtitle.textContent='Taille paramétrable, mêmes contraintes et même noyau.';ui.hint.textContent='Sélectionnez une case vide puis un symbole. Les indices initiaux sont verrouillés. Clavier : chiffres et lettres A–H ; Suppr pour effacer.';ui.autoHint.textContent='Les déductions forcées passent d’abord. En mode strict, le solveur s’arrête au point fixe ; en mode heuristique, il choisit une case de domaine minimal et teste au plus ses n candidats, sans retour arrière.';ui.footerNote.textContent='Sudoku : variables binaires (case,symbole), une contrainte exactement-un par case et unités all-different pour lignes, colonnes et blocs. Génération directe aléatoire en O(n²), avec analyse différée et mise en cache. L’unicité de la solution n’est pas garantie.';}
+  if(isQueen){ui.title.textContent=`Coloration du graphe de la reine ${game?.n||ui.queenSize.value} × ${game?.n||ui.queenSize.value}`;ui.subtitle.textContent='Dimension libre et nombre de couleurs réglable ; un seul noyau de contraintes.';ui.hint.textContent='Sélectionnez une case puis une couleur. Deux cases partageant une ligne, une colonne ou une diagonale doivent avoir des couleurs différentes.';ui.autoHint.textContent='Les déductions forcées passent d’abord. Après le point fixe, le mode heuristique choisit une case MRV et teste les couleurs candidates en appelant exactement le même PolynomialInferenceCore. Aucune formule de coloration ni solution témoin n’est utilisée.';ui.footerNote.textContent='Audit anti-triche : le problème Reines est construit uniquement depuis les couleurs déjà visibles/posées. Chaque essai heuristique est validé par une nouvelle exécution du noyau commun. Pour N×N, le degré maximal du graphe est au plus 4N−4 ; 4N−3 couleurs suffisent par une coloration gloutonne générale, sans pré-calcul de solution.';}
+}
+function createBoardNodes(){
+  const isGridPuzzle=activeGame==='sudoku'||activeGame==='queen';
+  const n=isGridPuzzle?game.n*game.n:game.cells.length,key=`${activeGame}:${game.rows}:${game.cols}:${n}`;
+  if(key===renderKey)return;renderKey=key;ui.board.innerHTML='';boardButtons=[];
+  ui.board.className='board'+(activeGame==='sudoku'?' sudoku-board':activeGame==='queen'?' queen-board':'');
+  const cols=isGridPuzzle?game.n:game.cols;
+  const cellSize=isGridPuzzle?(activeGame==='queen'?Math.max(14,Math.min(46,Math.floor(650/game.n))):Math.max(25,Math.min(46,Math.floor(650/game.n)))):Math.max(25,Math.min(42,Math.floor(650/game.cols)));
+  ui.board.style.setProperty('--cols',cols);ui.board.style.setProperty('--cell',`${cellSize}px`);ui.board.style.gridTemplateColumns=`repeat(${cols}, ${cellSize}px)`;
+  for(let i=0;i<n;i++){const b=document.createElement('button');b.type='button';b.className=activeGame==='sudoku'?'sudoku-cell':activeGame==='queen'?'queen-cell':'cell';b.dataset.index=i;ui.board.appendChild(b);boardButtons.push(b);}
+}
+function renderMines(){
+  createBoardNodes();let flags=0;for(let i=0;i<game.cells.length;i++){const c=game.cells[i],b=boardButtons[i];if(c.flag)flags++;b.className='cell';b.disabled=game.status!=='playing';b.textContent='';
+    if(c.revealed){b.classList.add('open');if(c.adj===0)b.classList.add('zero');if(c.mine){b.classList.add('mine');if(i===game.exploded)b.classList.add('exploded');b.textContent='✹';}else if(c.adj){b.textContent=c.adj;b.classList.add('n'+c.adj);}}
+    else if(c.flag){b.classList.add('flag');b.textContent='⚑';}b.setAttribute('aria-label',c.revealed?`Case ${i+1}, ${c.mine?'mine':c.adj+' voisines'}`:c.flag?'Drapeau':'Case cachée');}
+  ui.metric1.textContent=String(Math.max(0,game.mineTotal-flags)).padStart(3,'0');ui.metric1Name.textContent='Mines restantes';ui.moves.textContent=game.moves;ui.dimensions.textContent=`${game.rows} × ${game.cols} · ${game.mineTotal} mines`;
+  ui.legend.innerHTML='<span><i></i> Cachée</span><span><i class="lg-open"></i> Révélée</span><span><i class="lg-flag"></i> Drapeau</span>';ui.sudokuTools.classList.add('hidden');ui.queenTools.classList.add('hidden');ui.queenHelp.classList.add('hidden');
+}
+function renderWumpus(){
+  createBoardNodes();let seen=0,flags=0;for(let i=0;i<game.cells.length;i++){const c=game.cells[i],b=boardButtons[i];if(c.seen)seen++;if(c.flag)flags++;b.className='cell';b.disabled=game.status!=='playing';b.textContent='';
+    if(c.seen){b.classList.add('open');if(c.pit&&game.status==='lost'){b.classList.add('mine');b.textContent='☠';}else if(c.wumpus){b.classList.add('mine');b.textContent='♟';}else if(c.gold&&game.status==='won'){b.textContent='★';}else if(c.percept){const s=(c.percept.breeze?'B':'')+(c.percept.stench?'S':'');b.textContent=s||'·';b.style.fontSize=s.length>1?'11px':'';}}
+    else if(c.flag){b.classList.add('flag');b.textContent='⚑';}}
+  ui.metric1.textContent=String(game.cells.length-seen).padStart(3,'0');ui.metric1Name.textContent='Cases inconnues';ui.moves.textContent=game.moves;ui.dimensions.textContent=`${game.rows} × ${game.cols} · ${game.pitTotal} puits · ${game.wumpusCaught?'Wumpus capturé':'Wumpus actif'}`;
+  ui.legend.innerHTML='<span><i></i> Inconnue</span><span><i class="lg-open"></i> Explorée</span><span><i class="lg-flag"></i> Puits supposé</span><span>B brise · S odeur</span>';ui.sudokuTools.classList.add('hidden');ui.queenTools.classList.add('hidden');ui.queenHelp.classList.add('hidden');
+}
+function renderSudoku(){
+  createBoardNodes();
+  let p=game.problem,a=game.analysis;
+  if(selectedCell>=0&&(!a||game.analysisKey!==game.values.join(','))){({p,a}=analyzeSudoku());}
+  let empty=0;const n=game.n,symbols=sudokuSymbols(n);
+  for(let cell=0;cell<n*n;cell++){const v=game.values[cell],b=boardButtons[cell],r=Math.floor(cell/n),c=cell%n;b.className='sudoku-cell';b.disabled=game.status!=='playing';b.style.borderLeft=(c===0||c%game.boxCols===0)?'2px solid #9ab0ca':'1px solid #536984';b.style.borderTop=(r===0||r%game.boxRows===0)?'2px solid #9ab0ca':'1px solid #536984';b.style.borderRight=(c===n-1||(c+1)%game.boxCols===0)?'2px solid #9ab0ca':'1px solid #536984';b.style.borderBottom=(r===n-1||(r+1)%game.boxRows===0)?'2px solid #9ab0ca':'1px solid #536984';
+    if(game.givens[cell])b.classList.add('given');else if(v)b.classList.add('user-value');if(cell===selectedCell)b.classList.add('selected');
+    if(v)b.innerHTML=`<span class="sud-digit">${symbols[v-1]}</span>`;else{empty++;const candidates=a&&p&&!a.contradiction?sudokuCandidates(a,p,cell):[];b.innerHTML=`<span class="sud-candidate-count">${a?(candidates.length?candidates.length:'!'):'·'}</span>`;b.title=a?`Candidats : ${candidates.map(d=>symbols[d-1]).join(' ')}`:'Sélectionnez une case pour calculer les candidats';}
+  }
+  ui.metric1.textContent=String(empty).padStart(2,'0');ui.metric1Name.textContent='Cases vides';ui.moves.textContent=game.moves;ui.dimensions.textContent=`${n} × ${n} · blocs ${game.boxRows} × ${game.boxCols} · ${game.givens.filter(Boolean).length} indices · ${({veryEasy:'très facile',easy:'facile',normal:'normal',hard:'difficile',veryHard:'très difficile',legendary:'légendaire'})[game.difficulty]}`;
+  ui.legend.innerHTML='<span><i class="lg-open"></i> Indice initial</span><span style="color:var(--accent)">Valeur saisie</span><span>Petit nombre : candidats restants</span>';ui.queenTools.classList.add('hidden');ui.queenHelp.classList.add('hidden');
+  ui.sudokuTools.classList.remove('hidden');ui.sudokuTools.innerHTML='';for(let d=1;d<=n;d++){const b=document.createElement('button');b.className='digit-btn';b.textContent=symbols[d-1];b.dataset.value=d;b.disabled=selectedCell<0||game.givens[selectedCell]||game.status!=='playing';ui.sudokuTools.appendChild(b);}const clear=document.createElement('button');clear.className='digit-btn clear';clear.textContent='Effacer';clear.dataset.value='0';clear.disabled=selectedCell<0||game.givens[selectedCell]||game.status!=='playing';ui.sudokuTools.appendChild(clear);
+}
+function renderQueen(){
+  createBoardNodes();const {p,a}=analyzeQueen(),n=game.n,k=game.colorCount;let empty=0;
+  const attacked=selectedCell>=0?new Set(queenPeers(selectedCell,n)):new Set();
+  for(let cell=0;cell<n*n;cell++){
+    const color=game.colors[cell],b=boardButtons[cell],r=Math.floor(cell/n),c=cell%n,domain=a&&!a.contradiction?queenCandidates(a,p,cell):[];
+    b.className=`queen-cell ${(r+c)%2?'dark':'light'}`;b.disabled=game.status!=='playing';b.style.background=color>=0?queenColorCss(color,k):'';b.style.color=color>=0?'#101b2c':'';
+    if(game.givens[cell])b.classList.add('given');else if(color>=0)b.classList.add('user-value');
+    if(cell===selectedCell)b.classList.add('selected');else if(attacked.has(cell))b.classList.add('attacked');
+    if(color>=0)b.innerHTML=`<span class="queen-symbol">${color+1}</span>`;
+    else{empty++;b.innerHTML=`<span class="queen-candidate">${domain.length?domain.length:'!'}</span>`;}
+    b.title=color>=0?`${queenColorLabel(color)}${game.givens[cell]?' · indice initial':''}`:`Candidats : ${domain.map(queenColorLabel).join(', ')||'aucun'}`;
+    b.setAttribute('aria-label',`Case ligne ${r+1}, colonne ${c+1}, ${color>=0?queenColorLabel(color):domain.length+' couleur(s) candidate(s)'}`);
+  }
+  ui.metric1.textContent=String(empty).padStart(2,'0');ui.metric1Name.textContent='Cases à colorier';ui.moves.textContent=game.moves;ui.dimensions.textContent=`${n} × ${n} · ${k} couleurs · ${queenLines(n).length} lignes d’attaque`;
+  ui.legend.innerHTML='<span><i></i> Case à colorier</span><span><i class="lg-open"></i> Couleur attribuée</span><span style="color:#f2c879">Contour doré : case attaquée depuis la sélection</span>';
+  ui.sudokuTools.classList.add('hidden');ui.queenTools.classList.remove('hidden');ui.queenTools.innerHTML='';
+  const select=document.createElement('select');select.id='queenColorSelect';select.setAttribute('aria-label','Couleur à appliquer');
+  for(let color=0;color<k;color++){const option=document.createElement('option');option.value=String(color);option.textContent=queenColorLabel(color);select.appendChild(option);}
+  const currentDomain=selectedCell>=0?queenCandidates(a,p,selectedCell):[];if(currentDomain.length)select.value=String(currentDomain[0]);select.disabled=selectedCell<0||game.status!=='playing'||!currentDomain.length;
+  ui.queenTools.appendChild(select);
+  const apply=document.createElement('button');apply.className='queen-color-btn';apply.dataset.applyQueenColor='1';apply.textContent='Appliquer';apply.disabled=select.disabled||game.givens[selectedCell];ui.queenTools.appendChild(apply);
+  const clear=document.createElement('button');clear.className='queen-color-btn clear';clear.dataset.queenColor='-1';clear.textContent='Effacer';clear.disabled=selectedCell<0||game.givens[selectedCell]||game.status!=='playing'||game.colors[selectedCell]<0;ui.queenTools.appendChild(clear);
+  ui.queenHelp.classList.remove('hidden');
+  ui.queenHelp.textContent=selectedCell>=0?`Case (${Math.floor(selectedCell/n)+1},${selectedCell%n+1}) sélectionnée · ${queenPeers(selectedCell,n).length} cases attaquées · candidats : ${domainLabel(currentDomain)} · ${k} couleurs disponibles`:`Sélectionnez une case. Dimension ${n} × ${n}, ${k} couleurs.`;
+}
+function domainLabel(domain){return domain.length?domain.map(queenColorLabel).join(' · '):'aucun';}
+function renderAll(){if(!game)return;gameConfigUI();if(activeGame==='mines')renderMines();else if(activeGame==='wumpus')renderWumpus();else if(activeGame==='sudoku')renderSudoku();else renderQueen();if(game.status==='playing'&&activeGame==='sudoku')setStatus('À résoudre');}
+function createGame(){if(activeGame==='mines')newMinesGame();else if(activeGame==='wumpus')newWumpusGame();else if(activeGame==='sudoku')newSudokuGame();else newQueenGame();}
+function doOneStep(){if(!game||game.status!=='playing')return {stop:true,why:'Partie terminée.'};if(activeGame==='mines')return minesStep();if(activeGame==='wumpus')return wumpusStep();if(activeGame==='sudoku')return sudokuStep();return queenStep();}
+function autoTick(){if(!autoRunning)return;const t0=performance.now(),result=doOneStep(),spent=performance.now()-t0;if(result.stop){stopAuto(result.why||'Automatique terminé.');return;}const interval=1000/Number(ui.speed.value);autoTimeout=setTimeout(autoTick,Math.max(0,interval-spent));}
+function beginAuto(){if(autoRunning||!game||game.status!=='playing')return;autoRunning=true;ui.stop.disabled=false;ui.one.disabled=true;ui.finish.disabled=true;log('Mode automatique continu activé.');autoTick();}
+function oneMove(){if(autoRunning||!game||game.status!=='playing')return;doOneStep();}
+function setGame(name){if(name===activeGame)return;stopAuto('');activeGame=name;document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.game===name));renderKey='';if(name==='mines'){ui.rows.value=12;ui.cols.value=12;ui.hazard.value=22;}else if(name==='wumpus'){ui.rows.value=8;ui.cols.value=8;ui.hazard.value=6;}createGame();}
+
+// ---------- Interactions ----------
+document.addEventListener('click',ev=>{
+  const tab=ev.target.closest('.tab');if(tab){setGame(tab.dataset.game);return;}
+  const cell=ev.target.closest('[data-index]');if(cell&&cell.closest('#board')){const i=Number(cell.dataset.index);if(activeGame==='mines'){revealMineCell(i,false);renderAll();}else if(activeGame==='wumpus'){probeWumpus(i,false);renderAll();}else if(activeGame==='sudoku'){selectedCell=i;renderAll();}else{selectedCell=i;renderAll();}return;}
+  const digit=ev.target.closest('[data-value]');if(digit&&digit.closest('#sudokuTools')&&selectedCell>=0){setSudokuValue(selectedCell,Number(digit.dataset.value),false);renderAll();return;}
+  const applyQueen=ev.target.closest('[data-apply-queen-color]');if(applyQueen&&applyQueen.closest('#queenTools')&&selectedCell>=0){const select=$('queenColorSelect');if(select)setQueenColor(selectedCell,Number(select.value),false);renderAll();return;}
+  const queenColor=ev.target.closest('[data-queen-color]');if(queenColor&&queenColor.closest('#queenTools')&&selectedCell>=0){setQueenColor(selectedCell,Number(queenColor.dataset.queenColor),false);renderAll();return;}
+  const preset=ev.target.closest('[data-preset]');if(preset){const p=preset.dataset.preset;if(p==='beginner'){ui.rows.value=9;ui.cols.value=9;ui.hazard.value=10;}if(p==='intermediate'){ui.rows.value=16;ui.cols.value=16;ui.hazard.value=40;}if(p==='expert'){ui.rows.value=16;ui.cols.value=30;ui.hazard.value=99;}return;}
+});
+ui.board.addEventListener('contextmenu',ev=>{const cell=ev.target.closest('[data-index]');if(!cell)return;ev.preventDefault();const i=Number(cell.dataset.index);if(activeGame==='mines')toggleMineFlag(i,false);else if(activeGame==='wumpus'&&game.status==='playing'&&!game.cells[i].seen){game.cells[i].flag=!game.cells[i].flag;countAction();log(`Joueur : hypothèse de puits ${game.cells[i].flag?'ajoutée':'retirée'} en case ${i+1}.`);}renderAll();});
+ui.newGame.addEventListener('click',createGame);ui.reset.addEventListener('click',createGame);ui.one.addEventListener('click',oneMove);ui.finish.addEventListener('click',beginAuto);ui.stop.addEventListener('click',()=>stopAuto('Automatique arrêté par l’utilisateur.'));
+ui.speed.addEventListener('input',()=>ui.speedLabel.textContent=Number(ui.speed.value).toFixed(2).replace('.',',')+' actions/s');
+ui.sudokuSize.addEventListener('change',()=>{if(activeGame==='sudoku')newSudokuGame();});ui.sudokuDifficulty.addEventListener('change',()=>{if(activeGame==='sudoku')newSudokuGame();});
+ui.queenSize.addEventListener('change',()=>{if(activeGame==='queen'){const n=clampInt(ui.queenSize.value,1,40,7);ui.queenSize.value=String(n);ui.queenColorCount.min=String(n);ui.queenColorCount.max=String(queenColorUpperBound(n));if(Number(ui.queenColorCount.value)<n||Number(ui.queenColorCount.value)>queenColorUpperBound(n))ui.queenColorCount.value=String(n);newQueenGame();}});
+ui.queenColorCount.addEventListener('change',()=>{if(activeGame==='queen')newQueenGame();});
+ui.queenSafeColors.addEventListener('click',()=>{if(activeGame==='queen'){ui.queenColorCount.value=String(queenColorUpperBound(Number(ui.queenSize.value)));newQueenGame();}});
+document.addEventListener('keydown',ev=>{
+  if(activeGame==='sudoku'&&selectedCell>=0&&!ev.ctrlKey&&!ev.altKey&&!ev.metaKey){const ch=ev.key.toUpperCase();if(SYMBOLS.slice(0,game.n).includes(ch)){setSudokuValue(selectedCell,SYMBOLS.indexOf(ch)+1,false);renderAll();}else if(ev.key==='Backspace'||ev.key==='Delete'||ev.key==='0'){setSudokuValue(selectedCell,0,false);renderAll();}}
+  if(activeGame==='queen'&&selectedCell>=0&&!ev.ctrlKey&&!ev.altKey&&!ev.metaKey){if(/^[1-9]$/.test(ev.key)){const idx=Number(ev.key)-1;if(idx<game.colorCount){setQueenColor(selectedCell,idx,false);renderAll();}}else if(ev.key==='Backspace'||ev.key==='Delete'){setQueenColor(selectedCell,-1,false);renderAll();}}
+});
+
+// Initial game
+newMinesGame();ui.speedLabel.textContent=Number(ui.speed.value).toFixed(2).replace('.',',')+' actions/s';
+})();
+</script>
+</body>
+</html>
