@@ -1,0 +1,62 @@
+<!doctype html><meta charset="utf-8" /><title>Spectral Color</title>
+<style>
+  body {
+    margin: 0;
+  }
+  canvas {
+    display: block;
+    width: 450px;
+  }
+</style>
+<canvas width="900" height="900"></canvas>
+<script>
+  const c = document.querySelector("canvas").getContext("2d");
+  c.scale(2, 2);
+  c.translate(225, 225);
+  const tau = 2 * Math.PI;
+  const colors = ["#c49aff", "#6946ff", "#ec84ff", "#90baff"];
+  const nodes = Array.from({ length: 64 }, (_, i) => {
+    const a = (tau * Math.floor(i / 4)) / 16,
+      b = (tau * (i % 4)) / 4 + a * 2;
+    return {
+      x: (135 + 54 * Math.cos(b)) * Math.cos(a),
+      y: (135 + 54 * Math.cos(b)) * Math.sin(a),
+      z: 54 * Math.sin(b),
+      i,
+    };
+  });
+  function render(ms) {
+    const a = ms * 0.00028,
+      tilt = 0.87 + 0.4 * Math.sin(a);
+    c.clearRect(-225, -225, 450, 450);
+    for (const p of nodes) {
+      const y = p.x * Math.sin(a) + p.y * Math.cos(a);
+      p.u = p.x * Math.cos(a) - p.y * Math.sin(a);
+      p.v = y * Math.cos(tilt) - p.z * Math.sin(tilt);
+      p.depth = (y * Math.sin(tilt) + p.z * Math.cos(tilt) + 200) / 400;
+    }
+    for (const p of nodes) {
+      for (const step of [p.i % 4 === 3 ? -3 : 1, 4, 5]) {
+        const q = nodes[(p.i + step) % 64];
+        c.strokeStyle = "rgba(165,125,255," + (0.14 + p.depth * 0.58) + ")";
+        c.beginPath();
+        c.moveTo(p.u, p.v);
+        c.lineTo(q.u, q.v);
+        c.stroke();
+      }
+    }
+    for (const p of [...nodes].sort((a, b) => a.depth - b.depth)) {
+      const column = Math.floor(p.i / 4),
+        phase = ms * 0.0006 - column * 0.048;
+      c.fillStyle = colors[(p.i + column + Math.floor(phase) + 4) % 4];
+      c.shadowBlur = phase % 1 < 0.15 ? 19 : 5;
+      c.shadowColor = c.fillStyle;
+      c.beginPath();
+      c.arc(p.u, p.v, 2.1 + 4 * p.depth, 0, tau);
+      c.fill();
+      c.shadowBlur = 0;
+    }
+    requestAnimationFrame(render);
+  }
+  requestAnimationFrame(render);
+</script>
